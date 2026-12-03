@@ -264,6 +264,14 @@ describe('seo utils', () => {
       expect(schema.url).toBe('https://happyroam.travel/')
     })
 
+    it('should use ids on the canonical host, not the happyroam.dizid.com alias (T-0698)', () => {
+      const schema = JSON.parse(generateWebSiteSchema())
+
+      expect(schema['@id']).toBe('https://happyroam.travel/#website')
+      expect(schema.publisher['@id']).toBe('https://happyroam.travel/#organization')
+      expect(JSON.stringify(schema)).not.toContain('dizid.com')
+    })
+
     it('should not offer a search action (retired by Google; /attractions ignores ?search=)', () => {
       const schema = JSON.parse(generateWebSiteSchema())
 

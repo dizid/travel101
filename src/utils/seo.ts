@@ -392,11 +392,15 @@ export function generateWebSiteSchema(): string {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    // Fixed ids on the canonical host tie this to the Organization in index.html,
+    // so AI engines and Google read one site, whichever domain served the page
+    '@id': `${BASE_URL}/#website`,
     name: SITE_NAME,
     alternateName: 'HappyRoam',
     url: `${BASE_URL}/`,
     description: 'Your personalized Thailand travel guide with AI-powered recommendations',
     inLanguage: 'en',
+    publisher: { '@id': `${BASE_URL}/#organization` },
   }
   return JSON.stringify(schema)
 }

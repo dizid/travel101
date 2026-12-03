@@ -274,6 +274,18 @@ const proFeatures = [
     <!-- Section 2: Capabilities grid — replaces Discover Thailand + Plan Your Trip -->
     <section id="capabilities" class="py-16 md:py-24 bg-white scroll-mt-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Plain answer a stranger or an AI search engine can quote (T-0698) -->
+        <div class="max-w-3xl mx-auto text-center mb-14">
+          <h2 class="text-2xl md:text-3xl font-display font-bold text-gray-900 mb-3">What is HappyRoam?</h2>
+          <p class="text-base md:text-lg text-gray-700 leading-relaxed">
+            HappyRoam (happyroam.travel) is a Thailand-only travel guide and trip planner for first-time
+            visitors, digital nomads and long-stay travellers. It puts visa and arrival-card help, 400+ places,
+            festivals and UNESCO heritage sites, safety and hospital information, and a Thai phrasebook in one
+            app, and most of it is free. Pro adds unlimited AI itineraries, packing lists and travel chat for
+            $10/month after a 7-day free trial.
+          </p>
+        </div>
+
         <div class="text-center mb-12">
           <h2 class="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">
             Everything you need for Thailand

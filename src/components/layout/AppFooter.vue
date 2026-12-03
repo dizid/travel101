@@ -146,7 +146,8 @@ const footerLinks = {
         </p>
         <div class="flex flex-col md:flex-row items-center justify-between gap-4">
           <p class="text-sm text-gray-500">
-            © {{ currentYear }} HappyRoam. Made with 💛 for Thailand lovers.
+            © {{ currentYear }} HappyRoam. Made with 💛 for Thailand lovers by
+            <a href="https://dizid.com/" class="underline underline-offset-2 hover:text-gray-300 transition-colors">Dizid</a>.
           </p>
           <div class="flex items-center gap-6 text-sm text-gray-500">
             <RouterLink to="/privacy" class="hover:text-gray-300 transition-colors">Privacy</RouterLink>
