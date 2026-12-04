@@ -282,6 +282,98 @@ describe('webhook-stripe function', () => {
     })
   })
 
+  // T-0695: a second Stripe endpoint (happyroam.dizid.com) signs with its own secret
+  describe('second webhook signing secret (STRIPE_WEBHOOK_SECRET_NEW)', () => {
+    const OLD_SECRET = 'whsec_test_123'
+    const NEW_SECRET = 'whsec_fake_new'
+
+    /** constructEvent accepts only `goodSecret` */
+    function acceptOnly(goodSecret: string, event: unknown) {
+      mockStripe.webhooks.constructEvent.mockImplementation((_body, _sig, secret) => {
+        if (secret === goodSecret) return event
+        throw new Error('No signatures found matching the expected signature for payload')
+      })
+    }
+
+    function post(event: unknown) {
+      return webhookHandler(new Request('https://example.com/api/webhook/stripe', {
+        method: 'POST', headers: { 'stripe-signature': 't=1,v1=fake' }, body: JSON.stringify(event),
+      }), mockContext as never)
+    }
+
+    /** Everything the function wrote to the console during the call */
+    function captureLogs() {
+      const lines: string[] = []
+      const record = (...args: unknown[]) => { lines.push(args.map(String).join(' ')) }
+      const logSpy = vi.spyOn(console, 'log').mockImplementation(record)
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(record)
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(record)
+      return {
+        text: () => lines.join('\n'),
+        restore: () => {
+          logSpy.mockRestore()
+          // error/warn go back to the quiet stubs from src/test/setup.ts
+          errorSpy.mockImplementation(() => {})
+          warnSpy.mockImplementation(() => {})
+        },
+      }
+    }
+
+    it('the old secret alone still works, and the log names it', async () => {
+      const event = webhookEvents.checkoutCompleted('user-123', 'sub_mock123')
+      acceptOnly(OLD_SECRET, event)
+      const logs = captureLogs()
+      const response = await post(event)
+      logs.restore()
+
+      expect(response.status).toBe(200)
+      expect(mockStripe.webhooks.constructEvent).toHaveBeenCalledTimes(1)
+      expect(logs.text()).toContain('Stripe webhook signature matched STRIPE_WEBHOOK_SECRET')
+      expect(logs.text()).not.toContain(OLD_SECRET)
+    })
+
+    it('accepts the new secret when the old one does not match, without logging either secret', async () => {
+      setMockEnv('STRIPE_WEBHOOK_SECRET_NEW', NEW_SECRET)
+      const event = webhookEvents.checkoutCompleted('user-123', 'sub_mock123')
+      acceptOnly(NEW_SECRET, event)
+      const logs = captureLogs()
+      const response = await post(event)
+      logs.restore()
+
+      expect(response.status).toBe(200)
+      expect(mockStripe.webhooks.constructEvent).toHaveBeenNthCalledWith(1, expect.anything(), 't=1,v1=fake', OLD_SECRET)
+      expect(mockStripe.webhooks.constructEvent).toHaveBeenNthCalledWith(2, expect.anything(), 't=1,v1=fake', NEW_SECRET)
+      expect(logs.text()).toContain('Stripe webhook signature matched STRIPE_WEBHOOK_SECRET_NEW')
+      expect(logs.text()).not.toContain(OLD_SECRET)
+      expect(logs.text()).not.toContain(NEW_SECRET)
+      expect(logs.text()).not.toContain('t=1,v1=fake')
+    })
+
+    it('rejects with 400 and processes nothing when neither secret matches', async () => {
+      setMockEnv('STRIPE_WEBHOOK_SECRET_NEW', NEW_SECRET)
+      const event = webhookEvents.checkoutCompleted('user-123', 'sub_mock123')
+      acceptOnly('whsec_someone_else', event)
+      const logs = captureLogs()
+      const response = await post(event)
+      logs.restore()
+
+      expect(response.status).toBe(400)
+      expect(mockStripe.webhooks.constructEvent).toHaveBeenCalledTimes(2)
+      expect(getMockQueryLog()).toHaveLength(0)
+      expect(logs.text()).not.toContain(OLD_SECRET)
+      expect(logs.text()).not.toContain(NEW_SECRET)
+      expect(logs.text()).not.toContain('t=1,v1=fake')
+    })
+
+    it('with no signing secret set at all it refuses (500, not configured)', async () => {
+      clearMockEnv()
+      setMockEnv('STRIPE_SECRET_KEY', 'sk_test_123')
+      const response = await post({})
+      expect(response.status).toBe(500)
+      expect(mockStripe.webhooks.constructEvent).not.toHaveBeenCalled()
+    })
+  })
+
   describe('shared Stripe account and old subscriptions', () => {
     const send = async (event: unknown) => {
       mockStripe.webhooks.constructEvent.mockReturnValueOnce(event)
