@@ -211,15 +211,9 @@ test.describe('Footer', () => {
 
     const footer = page.locator('footer')
 
-    // Check for common footer links
-    const privacyLink = footer.getByRole('link', { name: /privacy/i })
-    const termsLink = footer.getByRole('link', { name: /terms/i })
-
-    const hasPrivacy = await privacyLink.isVisible().catch(() => false)
-    const hasTerms = await termsLink.isVisible().catch(() => false)
-
-    // At least one legal link should exist
-    expect(hasPrivacy || hasTerms).toBeTruthy()
+    // Legal links. Auto-waiting: the old one-shot isVisible() check ran while the home page was still rendering
+    await expect(footer.getByRole('link', { name: 'Privacy', exact: true })).toHaveAttribute('href', '/privacy')
+    await expect(footer.getByRole('link', { name: 'Terms', exact: true })).toHaveAttribute('href', '/terms')
   })
 })
 
