@@ -3,17 +3,37 @@ import Stripe from 'stripe'
 import { getDb } from './lib/db.mts'
 import { methodNotAllowed, serverError, badRequest, rawJsonResponse } from './lib/responses.mts'
 
+// Signing secrets, tried in this order. One Stripe endpoint per URL, each with
+// its own secret: STRIPE_WEBHOOK_SECRET (happyroam.travel), the optional
+// STRIPE_WEBHOOK_SECRET_NEW (second endpoint, e.g. the happyroam.dizid.com alias),
+// and STRIPE_WEBHOOK_SECRET_DIZID (earlier name for that second secret, still accepted).
+const WEBHOOK_SECRET_NAMES = [
+  'STRIPE_WEBHOOK_SECRET',
+  'STRIPE_WEBHOOK_SECRET_NEW',
+  'STRIPE_WEBHOOK_SECRET_DIZID',
+] as const
+
+/** The configured signing secrets with their env var names (first one wins on duplicates) */
+function webhookSecretsFromEnv(): Array<{ name: string; secret: string }> {
+  const seen = new Set<string>()
+  const secrets: Array<{ name: string; secret: string }> = []
+  for (const name of WEBHOOK_SECRET_NAMES) {
+    const secret = Netlify.env.get(name)?.trim()
+    if (secret && !seen.has(secret)) {
+      seen.add(secret)
+      secrets.push({ name, secret })
+    }
+  }
+  return secrets
+}
+
 export default async (req: Request, context: Context) => {
   if (req.method !== 'POST') {
     return methodNotAllowed()
   }
 
   const secretKey = Netlify.env.get('STRIPE_SECRET_KEY')
-  const webhookSecrets = [...new Set(
-    [Netlify.env.get('STRIPE_WEBHOOK_SECRET'), Netlify.env.get('STRIPE_WEBHOOK_SECRET_DIZID')]
-      .map((s) => s?.trim())
-      .filter((s): s is string => Boolean(s))
-  )]
+  const webhookSecrets = webhookSecretsFromEnv()
 
   if (!secretKey || webhookSecrets.length === 0) {
     console.error('Stripe not configured')
@@ -31,16 +51,20 @@ export default async (req: Request, context: Context) => {
     const body = await req.text()
     let event: Stripe.Event | undefined
     let lastError: unknown
-    for (const secret of webhookSecrets) {
+    for (const { name, secret } of webhookSecrets) {
       try {
         event = stripe.webhooks.constructEvent(body, signature, secret)
+        // Only the env var's name, never the secret or the signature
+        console.log(`Stripe webhook signature matched ${name}`)
         break
       } catch (e) {
         lastError = e
       }
     }
     if (!event) {
-      throw lastError
+      // Same 400 as before; log only the reason, not the signature header or body
+      console.error('Stripe webhook signature matched no configured secret:', lastError instanceof Error ? lastError.message : 'unknown error')
+      return badRequest('Webhook error')
     }
     const db = await getDb()
 
