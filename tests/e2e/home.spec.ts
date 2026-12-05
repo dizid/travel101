@@ -14,7 +14,7 @@ test.describe('Home Page', () => {
     await expect(page).toHaveTitle(/HappyRoam|Thailand|Travel Guide/i)
     const h1 = page.getByRole('heading', { level: 1 })
     await expect(h1).toBeVisible()
-    await expect(h1).toContainText('Land of Smiles')
+    await expect(h1).toHaveText(/Thailand,\s*sorted\./)
   })
 
   test('shows Thai greeting pill', async ({ page }) => {
@@ -27,9 +27,11 @@ test.describe('Home Page', () => {
     await expect(explorePlaces).toBeVisible()
     await expect(explorePlaces).toHaveAttribute('href', '/attractions')
 
-    const planTrip = page.getByRole('link', { name: /plan your trip/i }).first()
-    await expect(planTrip).toBeVisible()
-    await expect(planTrip).toHaveAttribute('href', '/visa')
+    // Hero "I want to…" cards (redesign; "Plan your trip" is now the footer's /itinerary link)
+    const hero = page.locator('section').first()
+    await expect(hero.getByRole('button', { name: /plan my trip/i })).toBeVisible()
+    await expect(hero.getByRole('link', { name: /check my visa/i })).toHaveAttribute('href', '/visa')
+    await expect(hero.getByRole('link', { name: /get an onward ticket/i })).toHaveAttribute('href', '/onward-ticket')
   })
 
   test('hero "See everything you get" anchors to capabilities', async ({ page }) => {
@@ -46,7 +48,7 @@ test.describe('Home Page', () => {
     const hero = page.locator('section').first()
     await expect(hero.getByText('400+').first()).toBeVisible()
     await expect(hero.getByText('50+').first()).toBeVisible()
-    await expect(hero.getByText('UNESCO Sites').first()).toBeVisible()
+    await expect(hero.getByText('UNESCO').first()).toBeVisible()
     await expect(hero.getByText('Guides').first()).toBeVisible()
     await expect(hero.getByText('Phrases').first()).toBeVisible()
     await expect(hero.getByText('46').first()).toBeVisible()
