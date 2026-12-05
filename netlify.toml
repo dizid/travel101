@@ -131,6 +131,37 @@
   status = 200
   force = true
 
+# happyroam.dizid.com is a second domain on this site (T-0647); happyroam.travel stays the
+# real address (T-0698, Dec 3 2026). Every page on the alias moves to the same path on
+# happyroam.travel, so Google sees one site, not two copies. These rules sit below the
+# /api and /neon-auth rules on purpose: those match first and keep working on the alias,
+# because a Stripe webhook may be added at https://happyroam.dizid.com/api/webhook/stripe
+# (T-0695) and Stripe does not follow redirects. Never add a rule that sends
+# happyroam.travel to the alias.
+[[redirects]]
+  from = "https://happyroam.dizid.com/*"
+  to = "https://happyroam.travel/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://happyroam.dizid.com/*"
+  to = "https://happyroam.travel/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.happyroam.dizid.com/*"
+  to = "https://happyroam.travel/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.happyroam.dizid.com/*"
+  to = "https://happyroam.travel/:splat"
+  status = 301
+  force = true
+
 # Static assets - serve directly (must be before SPA fallback)
 [[redirects]]
   from = "/assets/*"

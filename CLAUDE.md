@@ -347,6 +347,7 @@ URL                       # Base URL for callbacks
 ## Deployment
 
 - **Netlify site**: `travel303` / `happyroam.travel`
+- **Alias** `happyroam.dizid.com` (T-0647): `happyroam.travel` stays canonical (a keeper, never 301 it to the alias). Since T-0698 (Dec 2026) `netlify.toml` 301s every alias page to the same path on happyroam.travel, except `/api/*` and `/neon-auth/*`, which still answer on the alias (a Stripe webhook may be added at `https://happyroam.dizid.com/api/webhook/stripe`; Stripe doesn't follow redirects). Keep those host rules below the /api rules.
 - **Netlify site ID**: `147e20e5-e01a-46aa-9846-41ab51af4de2`
 - **GitHub repo**: `dizid/travel101`
 - **Neon project**: `hidden-darkness-69201067` (eu-west-2), database: `neondb`
