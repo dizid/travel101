@@ -317,7 +317,7 @@ const upcomingNonUrgent = computed(() =>
         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
         @click.self="showSetupModal = false"
       >
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-full overflow-y-auto">
           <div class="p-6">
             <div class="flex items-center justify-between mb-6">
               <div class="flex items-center gap-3">

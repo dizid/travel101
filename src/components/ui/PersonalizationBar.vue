@@ -119,7 +119,8 @@ const { profileCompleteness: profileProgress } = useProfileCompleteness()
 </script>
 
 <template>
-  <div class="sticky top-16 md:top-20 z-40">
+  <!-- personalization-bar: main.css adds this bar's height to the page's scroll padding -->
+  <div class="personalization-bar sticky top-16 md:top-20 z-40">
     <!-- Main bar -->
     <div
       class="relative overflow-hidden transition-all duration-300"

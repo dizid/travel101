@@ -104,7 +104,7 @@ function handleSave() {
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
       @click.self="emit('close')"
     >
-      <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full">
+      <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-full overflow-y-auto">
         <div class="p-6">
           <div class="flex items-center gap-3 mb-6">
             <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white text-xl">

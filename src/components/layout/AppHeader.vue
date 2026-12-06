@@ -71,17 +71,60 @@ const handleOutsideClick = (event: MouseEvent) => {
   }
 }
 
+const headerEl = ref<HTMLElement | null>(null)
+const menuButtonEl = ref<HTMLButtonElement | null>(null)
+const planButtonEl = ref<HTMLButtonElement | null>(null)
+
+// Escape closes the open menu or Plan dropdown. If focus was inside it, focus goes back to the
+// button that opened it (the focused link disappears with the menu).
+const handleKeydown = (event: KeyboardEvent) => {
+  if (event.key !== 'Escape') return
+  if (isMobileMenuOpen.value) {
+    const focusInHeader = headerEl.value?.contains(document.activeElement) ?? false
+    closeMobileMenu()
+    if (focusInHeader) menuButtonEl.value?.focus()
+  }
+  if (isPlanDropdownOpen.value) {
+    const focusInDropdown = !!document.activeElement?.closest('[data-plan-dropdown]')
+    closePlanDropdown()
+    if (focusInDropdown) planButtonEl.value?.focus()
+  }
+}
+
+// Tabbing out closes them: the open menu covers the page, so the next Tab stop would sit hidden
+// behind it. Only when focus moves to another element (not when the window loses focus).
+const handleFocusOut = (event: FocusEvent) => {
+  const next = event.relatedTarget as HTMLElement | null
+  if (!next) return
+  if (isMobileMenuOpen.value && !headerEl.value?.contains(next)) closeMobileMenu()
+  if (isPlanDropdownOpen.value && !next.closest('[data-plan-dropdown]')) closePlanDropdown()
+}
+
+// Browser Back/Forward with a menu open: close it on the new page (links close it themselves).
+const handlePopState = () => {
+  closeMobileMenu()
+  closePlanDropdown()
+}
+
 onMounted(() => {
   document.addEventListener('click', handleOutsideClick)
+  document.addEventListener('keydown', handleKeydown)
+  window.addEventListener('popstate', handlePopState)
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', handleOutsideClick)
+  document.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('popstate', handlePopState)
 })
 </script>
 
 <template>
-  <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-100">
+  <header
+    ref="headerEl"
+    class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-100"
+    @focusout="handleFocusOut"
+  >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 md:h-20">
         <!-- Logo -->
@@ -127,6 +170,8 @@ onUnmounted(() => {
           <!-- Plan dropdown -->
           <div class="relative" data-plan-dropdown>
             <button
+              ref="planButtonEl"
+              :aria-expanded="isPlanDropdownOpen"
               @click.stop="togglePlanDropdown"
               class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-1"
               :class="[
@@ -205,6 +250,7 @@ onUnmounted(() => {
             to="/profile"
             class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-all"
             title="Complete your profile"
+            @click="closeMobileMenu"
           >
             <svg class="w-5 h-5 -rotate-90" viewBox="0 0 36 36">
               <circle
@@ -229,6 +275,7 @@ onUnmounted(() => {
             v-else-if="!userStore.isPro"
             to="/dashboard"
             class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-primary-500 to-accent-500 text-white text-sm font-medium rounded-full hover:shadow-lg transition-shadow"
+            @click="closeMobileMenu"
           >
             <CrownOutlined class="text-xs" />
             <span>Go Pro</span>
@@ -246,6 +293,7 @@ onUnmounted(() => {
             to="/saved"
             class="hidden sm:flex w-9 h-9 rounded-full bg-gray-100 items-center justify-center text-gray-600 hover:bg-rose-50 hover:text-rose-500 transition-colors"
             title="Saved Places"
+            @click="closeMobileMenu"
           >
             <HeartOutlined />
           </RouterLink>
@@ -254,6 +302,7 @@ onUnmounted(() => {
           <RouterLink
             to="/dashboard"
             class="relative w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-primary-50 hover:text-primary-600 transition-colors"
+            @click="closeMobileMenu"
           >
             <UserOutlined />
             <!-- Profile incomplete dot (mobile only — sm+ shows the chip above) -->
@@ -265,6 +314,9 @@ onUnmounted(() => {
 
           <!-- Mobile menu button -->
           <button
+            ref="menuButtonEl"
+            :aria-label="isMobileMenuOpen ? 'Close menu' : 'Open menu'"
+            :aria-expanded="isMobileMenuOpen"
             @click="toggleMobileMenu"
             class="lg:hidden w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-gray-200 transition-colors"
           >
@@ -286,7 +338,7 @@ onUnmounted(() => {
     >
       <div
         v-if="isMobileMenuOpen"
-        class="lg:hidden absolute top-full left-0 right-0 bg-white border-b border-gray-100 shadow-lg"
+        class="mobile-menu-panel lg:hidden absolute top-full left-0 right-0 bg-white border-b border-gray-100 shadow-lg"
       >
         <nav class="py-3">
           <!-- Discover section -->
@@ -377,3 +429,22 @@ onUnmounted(() => {
     </Transition>
   </header>
 </template>
+
+<style scoped>
+/* The open phone menu (~950 px tall) never fits a phone held sideways, nor fully a normal phone
+   (the bottom links sat below the screen); the header is sticky, so scrolling the page never
+   reached them. It now scrolls inside and ends at the screen's bottom edge (it starts 64 px
+   down, 80 px from md). When it fits it looks the same. */
+.mobile-menu-panel {
+  max-height: calc(100vh - 64px);
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (min-width: 768px) {
+  .mobile-menu-panel {
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+  }
+}
+</style>
