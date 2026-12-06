@@ -51,7 +51,7 @@ async function handleUpgrade() {
         class="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
       >
         <div
-          class="bg-white rounded-2xl shadow-2xl max-w-md w-full pointer-events-auto overflow-hidden"
+          class="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-full pointer-events-auto overflow-y-auto"
           @click.stop
         >
           <!-- Header with gradient -->

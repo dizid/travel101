@@ -204,8 +204,8 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- Filter Section -->
-    <div class="sticky top-16 md:top-20 z-30 bg-white border-b border-gray-200 shadow-sm">
+    <!-- Filter Section (heritage-filter-bar: main.css adds its height to the scroll padding) -->
+    <div class="heritage-filter-bar sticky top-16 md:top-20 z-30 bg-white border-b border-gray-200 shadow-sm">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Tab Navigation -->
         <div class="flex items-center gap-1 py-3 overflow-x-auto">

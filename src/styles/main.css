@@ -28,6 +28,33 @@
 
   html {
     scroll-behavior: smooth;
+    /* Keyboard focus (Shift+Tab up the page), the guide contents jumps and find-in-page stop
+       below the sticky header (65 px, 81 px from md) instead of under it. The router's own
+       #hash scrolling uses its fixed offset and is not affected. */
+    scroll-padding-top: 73px;
+  }
+  @media (min-width: 768px) {
+    html { scroll-padding-top: 89px; }
+  }
+  /* Pages with the sticky personalization bar under the header (/attractions): header + bar
+     (bar 85-105 px below 640 px, 61 px from 640 px). */
+  html:has(.personalization-bar) { scroll-padding-top: 178px; }
+  @media (min-width: 640px) {
+    html:has(.personalization-bar) { scroll-padding-top: 134px; }
+  }
+  @media (min-width: 768px) {
+    html:has(.personalization-bar) { scroll-padding-top: 150px; }
+  }
+  /* /heritage: filter bar (118 px) sticks under the header */
+  html:has(.heritage-filter-bar) { scroll-padding-top: 190px; }
+  @media (min-width: 768px) {
+    html:has(.heritage-filter-bar) { scroll-padding-top: 206px; }
+  }
+  /* /festivals: filter bar sticks at the very top, its upper part behind the header; it ends
+     173 px down below 640 px, 119 px from 640 px */
+  html:has(.festivals-filter-bar) { scroll-padding-top: 181px; }
+  @media (min-width: 640px) {
+    html:has(.festivals-filter-bar) { scroll-padding-top: 127px; }
   }
 
   /* Warm off-white base — replaces harsh white/gray SaaS look */
