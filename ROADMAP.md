@@ -67,7 +67,7 @@ It also patches a "truth-in-advertising" gap: `UpgradeModal.vue` previously list
 | Travel Alerts dashboard | `ProGate` (full feature) | `src/views/AlertsView.vue` |
 | Smart Match favorites | `ProGate` (favoriting action) | `src/views/SmartMatchView.vue` |
 | AI daily usage limits (1/day → unlimited) | Backend `checkAndIncrementUsage()` | `netlify/functions/lib/usage.mts` |
-| Onward Tickets | Pro = 2 free/month, free = $0.99 via Stripe | `netlify/functions/onward-ticket.mts` |
+| Onward Tickets | Pro = 2 free/month, non-Pro = $12 service fee per booking via Stripe | `netlify/functions/onward-ticket.mts` |
 | Cost Calculator + 90-Day | `isPro` check (softer UX) | `src/views/CostCalculatorView.vue`, `src/views/NinetyDayView.vue` |
 
 **Not enforced — must NOT advertise**: "Persistent Chats", proactive "Smart Alerts" notifications, server-side Local Secrets check, Expense Tracking, Priority Support.
