@@ -6,6 +6,7 @@ import { useUserStore } from '@stores/userStore'
 import { useSubscription } from '@composables/useSubscription'
 import AttractionCard from '@components/features/AttractionCard.vue'
 import AffiliateButton from '@components/common/AffiliateButton.vue'
+import ShareBar from '@components/common/ShareBar.vue'
 import UpcomingFestivalBanner from '@components/features/UpcomingFestivalBanner.vue'
 import ProBadge from '@components/ui/ProBadge.vue'
 import WelcomeWizard from '@components/features/WelcomeWizard.vue'
@@ -594,6 +595,17 @@ const proFeatures = [
             Start 7-Day Pro Trial
           </a>
         </div>
+
+        <!-- Share bar (share-bar--001); neutral text from the DeepSeek
+             viral-hooks list (T-0839), onward-ticket mention left out while
+             onward tickets are paused. -->
+        <ShareBar
+          class="mt-12 text-white"
+          url="https://happyroam.travel/"
+          title="HappyRoam - Thailand Travel Guide"
+          text="Planning Thailand? HappyRoam has 400+ places, 50+ festivals and 211 Thai phrases, plus visa help. Free to start:"
+          heading="Share HappyRoam"
+        />
       </div>
     </section>
 
