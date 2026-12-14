@@ -145,6 +145,12 @@ export default async (req: Request, context: Context) => {
   }
 }
 
+// Every query here holds back the same places as attractions.mts, the
+// sitemap and scripts/prefetch-ssg-data.ts: AI-written 'hidden gems' not yet
+// fact-checked, and rejected rows. Those have no pre-built /heritage/<slug>
+// page, so listing them showed a card that opened a 404 (baan-chinpracha,
+// E2E check 14 Dec 2026). The filter is written out in each query because
+// the Neon driver can't splice in a shared SQL fragment.
 async function handleList(db: ReturnType<typeof getDb>, url: URL) {
   const era = url.searchParams.get('era')
   const region = url.searchParams.get('region')
@@ -160,7 +166,7 @@ async function handleList(db: ReturnType<typeof getDb>, url: URL) {
   if (unescoOnly && era) {
     sites = await db`
       SELECT * FROM attractions
-      WHERE place_type = 'heritage'
+      WHERE place_type = 'heritage' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
         AND metadata->>'unescoStatus' = 'world_heritage_site'
         AND metadata->>'constructionEra' = ${era}
       ORDER BY name
@@ -169,7 +175,7 @@ async function handleList(db: ReturnType<typeof getDb>, url: URL) {
   } else if (unescoOnly) {
     sites = await db`
       SELECT * FROM attractions
-      WHERE place_type = 'heritage'
+      WHERE place_type = 'heritage' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
         AND metadata->>'unescoStatus' = 'world_heritage_site'
       ORDER BY name
       LIMIT ${limit} OFFSET ${offset}
@@ -177,7 +183,7 @@ async function handleList(db: ReturnType<typeof getDb>, url: URL) {
   } else if (era) {
     sites = await db`
       SELECT * FROM attractions
-      WHERE place_type = 'heritage'
+      WHERE place_type = 'heritage' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
         AND metadata->>'constructionEra' = ${era}
       ORDER BY name
       LIMIT ${limit} OFFSET ${offset}
@@ -185,7 +191,7 @@ async function handleList(db: ReturnType<typeof getDb>, url: URL) {
   } else if (region) {
     sites = await db`
       SELECT * FROM attractions
-      WHERE place_type = 'heritage'
+      WHERE place_type = 'heritage' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
         AND province = ${region}
       ORDER BY name
       LIMIT ${limit} OFFSET ${offset}
@@ -193,7 +199,7 @@ async function handleList(db: ReturnType<typeof getDb>, url: URL) {
   } else if (heritageType) {
     sites = await db`
       SELECT * FROM attractions
-      WHERE place_type = 'heritage'
+      WHERE place_type = 'heritage' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
         AND metadata->>'heritageType' = ${heritageType}
       ORDER BY name
       LIMIT ${limit} OFFSET ${offset}
@@ -202,7 +208,7 @@ async function handleList(db: ReturnType<typeof getDb>, url: URL) {
     const searchPattern = `%${search}%`
     sites = await db`
       SELECT * FROM attractions
-      WHERE place_type = 'heritage'
+      WHERE place_type = 'heritage' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
         AND (name ILIKE ${searchPattern} OR description ILIKE ${searchPattern})
       ORDER BY name
       LIMIT ${limit} OFFSET ${offset}
@@ -210,7 +216,7 @@ async function handleList(db: ReturnType<typeof getDb>, url: URL) {
   } else {
     sites = await db`
       SELECT * FROM attractions
-      WHERE place_type = 'heritage'
+      WHERE place_type = 'heritage' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
       ORDER BY
         CASE WHEN metadata->>'unescoStatus' = 'world_heritage_site' THEN 0 ELSE 1 END,
         name
@@ -285,7 +291,7 @@ async function handleList(db: ReturnType<typeof getDb>, url: URL) {
 
   // Get total count
   const countResult = await db`
-    SELECT COUNT(*) as total FROM attractions WHERE place_type = 'heritage'
+    SELECT COUNT(*) as total FROM attractions WHERE place_type = 'heritage' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
   `
   const total = parseInt(countResult[0].total)
 
@@ -300,13 +306,13 @@ async function handleDetail(db: ReturnType<typeof getDb>, slug: string) {
   // Get heritage site by slug
   const sites: HeritageAttraction[] = await db`
     SELECT * FROM attractions
-    WHERE slug = ${slug} AND place_type = 'heritage'
+    WHERE slug = ${slug} AND place_type = 'heritage' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
   `
 
   if (sites.length === 0) {
     // Check if it exists but isn't heritage
     const anyAttractions = await db`
-      SELECT id FROM attractions WHERE slug = ${slug}
+      SELECT id FROM attractions WHERE slug = ${slug} AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
     `
     if (anyAttractions.length > 0) {
       return json({ error: 'This attraction is not a heritage site' }, 400)
@@ -402,7 +408,7 @@ async function handleEras(db: ReturnType<typeof getDb>) {
   const eras = await db`
     SELECT DISTINCT metadata->>'constructionEra' as era
     FROM attractions
-    WHERE place_type = 'heritage'
+    WHERE place_type = 'heritage' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
       AND metadata->>'constructionEra' IS NOT NULL
     ORDER BY era
   `
@@ -440,7 +446,7 @@ async function handleRegions(db: ReturnType<typeof getDb>) {
   const regions = await db`
     SELECT DISTINCT province, COUNT(*)::int as count
     FROM attractions
-    WHERE place_type = 'heritage'
+    WHERE place_type = 'heritage' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
       AND province IS NOT NULL
     GROUP BY province
     ORDER BY count DESC, province

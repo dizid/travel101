@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import '../__mocks__/db'
-import { setMockQueryResult, clearMockResults } from '../__mocks__/db'
+import { setMockQueryResult, clearMockResults, getMockQueryLog } from '../__mocks__/db'
 import { setMockEnv, clearMockEnv } from './setup.js'
 import { createMockRequest, createMockContext, parseResponse } from './helpers.js'
 
@@ -140,6 +140,32 @@ describe('heritage function', () => {
       expect(response.status).toBe(200)
       expect(body.regions).toHaveLength(2)
     })
+  })
+
+  describe('held places (same hold as attractions.mts and the sitemap)', () => {
+    it('never reads AI-written hidden gems that are not fact-checked, or rejected rows', async () => {
+      // A held site has no pre-built /heritage/<slug> page, so listing it showed
+      // a card that opened a 404 (baan-chinpracha, E2E check 14 Dec 2026).
+      const paths = [
+        '/api/heritage', '/api/heritage?unesco=true', '/api/heritage?era=Ayutthaya%20Period',
+        '/api/heritage?unesco=true&era=Ayutthaya%20Period', '/api/heritage?region=Phuket',
+        '/api/heritage?type=ruins', '/api/heritage?search=house', '/api/heritage/eras',
+        '/api/heritage/regions', '/api/heritage/baan-chinpracha-heritage-house-heritage',
+      ]
+      for (const path of paths) {
+        clearMockResults()
+        setMockQueryResult('SELECT COUNT(*)', [{ total: '0' }])
+        const before = getMockQueryLog().length
+        await heritageHandler(createMockRequest('GET', path), mockContext)
+        const reads = getMockQueryLog().slice(before).filter(q => q.query.includes('FROM attractions'))
+        expect(reads.length, path).toBeGreaterThan(0)
+        for (const q of reads) {
+          expect(q.query, path).toContain("COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL")
+          expect(q.query, path).toContain("verification_status IS DISTINCT FROM 'rejected'")
+        }
+      }
+    })
+
   })
 
   describe('method validation', () => {
