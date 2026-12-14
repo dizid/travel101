@@ -181,6 +181,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
   min-height: 44px;
   min-width: 44px;
   padding: 0 1rem;
+  border: 1px solid currentColor; /* fallback for browsers without color-mix */
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   border-radius: 999px;
   background: transparent;
