@@ -31,7 +31,9 @@ test.describe('Home Page', () => {
     const hero = page.locator('section').first()
     await expect(hero.getByRole('button', { name: /plan my trip/i })).toBeVisible()
     await expect(hero.getByRole('link', { name: /check my visa/i })).toHaveAttribute('href', '/visa')
-    await expect(hero.getByRole('link', { name: /get an onward ticket/i })).toHaveAttribute('href', '/onward-ticket')
+    // T-0910: onward booking is paused, so the third card opens the free guide, no booking promise
+    await expect(hero.getByRole('link', { name: /need an onward ticket/i })).toHaveAttribute('href', '/guides/onward-ticket-thailand')
+    await expect(hero.getByText(/bookable/i)).toHaveCount(0)
   })
 
   test('hero "See everything you get" anchors to capabilities', async ({ page }) => {
@@ -113,8 +115,9 @@ test.describe('Home Page', () => {
     await expect(pricing.getByText(/AI Packing Lists/i)).toBeVisible()
     await expect(pricing.getByText(/Unlimited AI usage/i)).toBeVisible()
     await expect(pricing.getByText(/Smart Match favorites/i)).toBeVisible()
-    await expect(pricing.getByText(/Onward Tickets — 2 free/i)).toBeVisible()
     await expect(pricing.getByText(/Travel Alerts dashboard/i)).toBeVisible()
+    // T-0910: no onward booking lines while booking is paused
+    await expect(pricing.getByText(/Onward Tickets? —/i)).toHaveCount(0)
   })
 
   test('Pro section trial CTA is visible and enabled', async ({ page }) => {

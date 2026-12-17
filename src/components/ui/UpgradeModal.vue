@@ -24,7 +24,7 @@ const proFeatures = [
   { icon: '🎒', label: 'AI Packing Lists', description: 'Weather + activity-aware' },
   { icon: '♾️', label: 'Unlimited AI usage', description: 'No daily limits on Smart Match, Chat, tools' },
   { icon: '⭐', label: 'Smart Match favorites', description: 'Save your top destinations' },
-  { icon: '✈️', label: 'Onward Tickets', description: '2 free bookings/month' },
+  // T-0910: "Onward Tickets — 2 free bookings/month" removed while onward booking is paused
   { icon: '🔔', label: 'Travel Alerts dashboard', description: 'Visa, weather, safety alerts in one view' },
 ]
 
