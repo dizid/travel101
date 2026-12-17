@@ -123,7 +123,7 @@ const freeFeatures = [
   'Visa Wizard, TDAC, 90-Day, Visa Countdown',
   'Smart Match — view your matches',
   'AI Chat & tools — 1 use/day per feature',
-  'Onward Ticket — $12 per booking',
+  // T-0910: "Onward Ticket — $12 per booking" removed while onward booking is paused
   'Cost Calculator (basic) + Province Safety',
   '211-phrase Phrasebook, Medical, Emergency',
 ]
@@ -133,7 +133,7 @@ const proFeatures = [
   'AI Packing Lists — weather + activity-aware',
   'Unlimited AI usage — no daily limits',
   'Smart Match favorites — save your top destinations',
-  'Onward Tickets — 2 free bookings / month',
+  // T-0910: "Onward Tickets — 2 free bookings / month" removed while onward booking is paused
   'Travel Alerts dashboard — visa, weather, safety',
   'Cost Calculator — detailed breakdowns',
 ]
@@ -206,17 +206,19 @@ const proFeatures = [
               </div>
             </RouterLink>
 
+            <!-- T-0910: onward booking is paused, so this card opens the free guide
+                 instead of promising a booking ("Bookable in 2 minutes") -->
             <RouterLink
-              to="/onward-ticket"
+              to="/guides/onward-ticket-thailand"
               class="group bg-white/95 backdrop-blur rounded-2xl shadow-soft hover:shadow-thai-lg p-5 transition-all duration-300 hover:-translate-y-0.5 min-h-[44px] border border-transparent hover:border-primary-200"
             >
               <div class="flex items-start gap-3">
                 <div class="text-3xl flex-shrink-0">✈️</div>
                 <div class="min-w-0">
                   <div class="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
-                    Get an onward ticket
+                    Need an onward ticket?
                   </div>
-                  <div class="text-sm text-gray-600 mt-0.5">Bookable in 2 minutes</div>
+                  <div class="text-sm text-gray-600 mt-0.5">What airlines may ask</div>
                 </div>
                 <RightOutlined class="ml-auto text-gray-400 group-hover:text-primary-500 transition-colors" />
               </div>

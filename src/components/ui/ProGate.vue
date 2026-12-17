@@ -16,7 +16,7 @@ const proFeatures = [
   'AI Packing Lists — weather + activity-aware',
   'Unlimited AI usage — no daily limits',
   'Smart Match favorites',
-  'Onward Tickets — 2 free bookings/month',
+  // T-0910: "Onward Tickets — 2 free bookings/month" removed while onward booking is paused
   'Travel Alerts dashboard',
 ]
 </script>
