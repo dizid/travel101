@@ -5,6 +5,8 @@
 // dizid/ai-business-score NICHE-PLAN §4.2). The page is the thing being
 // measured, so keep edits to facts that change. Nov 27 2026 (T-0651): the
 // "small team ... over a decade living there" line was untrue (built solo).
+// Dec 19 2026 (T-0947): the "refreshes monthly / checks quarterly / verified
+// annually / JCI-verified / vetted / no pay-for-placement" claims were untrue too.
 import { RouterLink } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useBreadcrumbs, useRouteSeo } from '@/composables/useSeo'
@@ -30,7 +32,7 @@ const questions = [
   },
   {
     heading: "What should you look for in a Thailand trip planning app, and how does HappyRoam do it?",
-    text: "Four things matter for Thailand. First, how fresh the data is: HappyRoam refreshes content monthly, checks prices, hours and contact details quarterly, and its last editorial review is dated March 2026. Second, where the facts come from: festival dates are verified annually with lunar calendar adjustments and cross-referenced with Tourism Authority of Thailand sources, heritage information comes from UNESCO and Thailand's Fine Arts Department, and medical facility data is verified against JCI accreditation records. Third, what you can take with you: plans export to ICS and PDF, and the 211-phrase phrasebook and emergency pages are there when you have no signal — including Tourist Police 1155, ambulance 1669 and a Bangkok embassy directory, plus 17 vetted hospitals and province-level safety notes. Fourth, honesty about money: affiliate links are clearly marked and the team states there is no pay-for-placement."
+    text: "Four things matter for Thailand. First, how fresh and how checked the data is: many of HappyRoam's place pages were first drafted with AI help and are being fact-checked page by page, so treat prices, opening hours and contact details as a guide and confirm them before you go. Second, where you confirm the facts: festival dates follow the lunar calendar and move every year, so check them with the Tourism Authority of Thailand; World Heritage sites are the ones on UNESCO's official list; and hospital listings are a starting point, so call ahead and check accreditation yourself. Third, what you can take with you: plans export to ICS and PDF, and the 211-phrase phrasebook and emergency pages are there when you have no signal — including Tourist Police 1155, ambulance 1669 and a Bangkok embassy directory, plus 17 hospitals and province-level safety notes. Fourth, honesty about money: some links are affiliate links, and the site says so."
   }
 ]
 
