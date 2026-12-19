@@ -55,30 +55,34 @@ const steps = [
   },
 ]
 
+// T-0947: the old points promised hand research, monthly/quarterly price checks,
+// visits before recommending and verified medical data. None of that is done
+// (many place pages were drafted with AI and are being fact-checked, T-0580), so
+// each point now says what is true, or tells the reader what to check themselves.
 const editorialPoints = [
   {
     icon: '✍️',
-    text: 'Every destination is hand-researched with insider tips, local secrets, and practical advice from people who live in Thailand',
+    text: 'Many place pages were first drafted with AI help. They are being fact-checked page by page, so some may still contain mistakes',
   },
   {
     icon: '📅',
-    text: 'Festival dates are verified annually with lunar calendar adjustments — we cross-reference Tourism Authority of Thailand sources',
+    text: 'Festival dates follow the lunar calendar and move every year: check this year\'s exact dates with the Tourism Authority of Thailand before you plan around one',
   },
   {
     icon: '🏛️',
-    text: 'Heritage information sourced from UNESCO and Thailand\'s Fine Arts Department, with historical accuracy reviewed',
+    text: 'World Heritage sites are the ones on UNESCO\'s official World Heritage List for Thailand',
   },
   {
     icon: '🔄',
-    text: 'Content is updated monthly with price checks, new openings, and seasonal changes — last review: March 2026',
+    text: 'Prices, opening hours and contact details change often. Treat ours as a guide and confirm them before you go',
   },
   {
     icon: '🏥',
-    text: 'Medical facility data verified against JCI accreditation records and Google reviews — only real, operating facilities listed',
+    text: 'Hospital and clinic listings are a starting point, not medical advice: call ahead and check accreditation yourself',
   },
   {
     icon: '⚖️',
-    text: 'Affiliate partnerships are clearly disclosed. We only recommend services we would use ourselves — no pay-for-placement',
+    text: 'Some links are affiliate links: HappyRoam may earn a commission at no extra cost to you',
   },
 ]
 
@@ -89,13 +93,15 @@ const whoWeAre = {
   paragraphs: [
     'HappyRoam is built and run by one person: Marc de Ruijter, a Dutch developer (Dizid). There is no team or agency behind it. It started from frustration with generic travel content that reads like it was written by someone who\'s never been here.',
     'The guides cover the whole country, from Bangkok to Chiang Mai and Phuket to Koh Phangan, with the practical side first: visas, the 90-day reporting, getting around and what things cost.',
-    'Local knowledge is combined with technology: AI-powered recommendations learn from your travel preferences, and visa rules and festival dates are checked against official sources.',
+    'Recommendations are matched to the travel preferences you set. Rules and dates change, so always confirm visa rules and festival dates with the official source before you travel.',
   ],
+  // T-0947: was "We visit places before recommending them", "checked quarterly" and
+  // "refreshed monthly", which isn't how the site is made.
   approach: [
-    { label: 'Research', desc: 'We visit places before recommending them' },
-    { label: 'Verify', desc: 'Prices, hours, and contact info are checked quarterly' },
-    { label: 'Update', desc: 'Content is refreshed monthly — not left to go stale' },
-    { label: 'Disclose', desc: 'Affiliate links are clearly marked — always' },
+    { label: 'Honest', desc: 'Pages drafted with AI help are being fact-checked one by one' },
+    { label: 'Fix', desc: 'Spot a mistake? Tell us and it gets corrected' },
+    { label: 'Check', desc: 'Confirm visas, prices and hours with the official source' },
+    { label: 'Disclose', desc: 'Affiliate links are disclosed on every page' },
   ],
 }
 </script>
@@ -244,7 +250,7 @@ const whoWeAre = {
             <h2 class="text-2xl md:text-3xl font-display font-bold text-gray-900 mb-2">
               Our Content
             </h2>
-            <p class="text-gray-500">Editorial standards that affiliate reviewers can trust</p>
+            <p class="text-gray-500">How the content is made, and what to double-check</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div
