@@ -10,6 +10,12 @@ async function asFirstVisit(page: Page) {
   })
 }
 
+// T-1020: the wizard no longer opens by itself on a first visit; the hero
+// "Plan my trip" card opens it for a visitor without a profile.
+async function openFromHero(page: Page) {
+  await page.getByRole('button', { name: /plan my trip/i }).click()
+}
+
 async function asReturningVisit(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem('welcome-wizard-completed', '1')
@@ -17,9 +23,25 @@ async function asReturningVisit(page: Page) {
 }
 
 test.describe('WelcomeWizard — first-visit onboarding', () => {
-  test('appears for a fresh visitor', async ({ page }) => {
+  test('does NOT open by itself for a fresh visitor; the trial button is tappable on a phone', async ({ page }) => {
+    await asFirstVisit(page)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    // Give a late auto-open the chance to show up before asserting it didn't
+    await page.waitForTimeout(1500)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    const trial = page.getByRole('button', { name: /start 7-day free trial/i })
+    await trial.scrollIntoViewIfNeeded()
+    await expect(trial).toBeVisible()
+    // trial: true runs the actionability checks (nothing on top of it) without starting checkout
+    await trial.click({ trial: true })
+  })
+
+  test('opens from "Plan my trip" for a fresh visitor', async ({ page }) => {
     await asFirstVisit(page)
     await page.goto('/')
+    await openFromHero(page)
 
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
@@ -39,6 +61,7 @@ test.describe('WelcomeWizard — first-visit onboarding', () => {
   test('Skip closes the wizard, sets the flag, leaves profile empty', async ({ page }) => {
     await asFirstVisit(page)
     await page.goto('/')
+    await openFromHero(page)
 
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
@@ -61,6 +84,7 @@ test.describe('WelcomeWizard — first-visit onboarding', () => {
   test('backdrop click skips the wizard', async ({ page }) => {
     await asFirstVisit(page)
     await page.goto('/')
+    await openFromHero(page)
 
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
@@ -76,6 +100,7 @@ test.describe('WelcomeWizard — first-visit onboarding', () => {
   test('Escape key skips the wizard', async ({ page }) => {
     await asFirstVisit(page)
     await page.goto('/')
+    await openFromHero(page)
 
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
@@ -90,6 +115,7 @@ test.describe('WelcomeWizard — first-visit onboarding', () => {
   test('full happy path: 3 steps → Finish → profile populated', async ({ page }) => {
     await asFirstVisit(page)
     await page.goto('/')
+    await openFromHero(page)
 
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
@@ -142,6 +168,7 @@ test.describe('WelcomeWizard — first-visit onboarding', () => {
   test('Back button returns to the previous step', async ({ page }) => {
     await asFirstVisit(page)
     await page.goto('/')
+    await openFromHero(page)
 
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('button', { name: /holiday traveler/i }).click()
@@ -156,6 +183,7 @@ test.describe('WelcomeWizard — first-visit onboarding', () => {
   test('typed nationality works (not just chips)', async ({ page }) => {
     await asFirstVisit(page)
     await page.goto('/')
+    await openFromHero(page)
 
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('button', { name: /holiday traveler/i }).click()
@@ -189,6 +217,7 @@ test.describe('WelcomeWizard — first-visit onboarding', () => {
     await asFirstVisit(page)
     await page.setViewportSize({ width: 375, height: 667 })
     await page.goto('/')
+    await openFromHero(page)
 
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
@@ -199,6 +228,7 @@ test.describe('WelcomeWizard — first-visit onboarding', () => {
   test('locks page scroll while open', async ({ page }) => {
     await asFirstVisit(page)
     await page.goto('/')
+    await openFromHero(page)
 
     await expect(page.getByRole('dialog')).toBeVisible()
     const overflow = await page.evaluate(() => document.body.style.overflow)
