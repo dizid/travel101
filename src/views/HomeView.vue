@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useCountryStore } from '@stores/countryStore'
 import { useUserStore } from '@stores/userStore'
@@ -21,16 +21,16 @@ const userStore = useUserStore()
 const router = useRouter()
 const { startCheckout, loading: checkoutLoading } = useSubscription()
 
-// First-visit onboarding — SSG-safe (only reads localStorage in onMounted)
+// Onboarding wizard: opens only when the visitor asks for it ("Plan my trip",
+// "Set My Preferences"). T-1020 (26 Dec 2026): it used to open by itself on a
+// first visit, as a full-screen popup over the whole page, so on a phone the
+// "Start 7-Day Free Trial" button couldn't be tapped until it was dismissed
+// (E2E 25 Dec, P2 #2). Google also counts a popup like that, right after
+// landing, as an intrusive interstitial on mobile.
 const showWizard = ref(false)
 function openWizard() {
   showWizard.value = true
 }
-onMounted(() => {
-  if (typeof window === 'undefined') return
-  const done = localStorage.getItem('welcome-wizard-completed')
-  if (!done && !userStore.hasProfile) showWizard.value = true
-})
 
 // Hero "Plan my trip" — route to itinerary if profile exists, else open wizard
 function planMyTrip() {
