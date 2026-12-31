@@ -9,6 +9,7 @@ import { useHead } from '@unhead/vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { computed, toValue } from 'vue'
 import { canonicalPathFor } from '@/data/duplicatePages'
+import { SEO_OVERRIDES } from '@/data/seoOverrides'
 
 export interface PageMeta {
   title: string
@@ -52,8 +53,11 @@ export function usePageHead(meta: MaybeRefOrGetter<PageMeta | null>) {
     const m = toValue(meta)
     if (!m) return {}
 
-    const { title, description, image = DEFAULT_IMAGE, url, type = 'website' } = m
-    const fullTitle = `${title} | ${SITE_NAME}`
+    const { image = DEFAULT_IMAGE, url, type = 'website' } = m
+    // A fact-checked per-page title/description (src/data/seoOverrides.ts) wins
+    const override = url ? SEO_OVERRIDES[url] : undefined
+    const description = override?.description ?? m.description
+    const fullTitle = override?.title ?? `${m.title} | ${SITE_NAME}`
     // A page that shows the same place as another page names that page as canonical
     // (src/data/duplicatePages.ts), so Google ranks one of the two instead of guessing
     const fullUrl = url ? `${BASE_URL}${canonicalPathFor(url)}` : BASE_URL
