@@ -4,6 +4,7 @@
  */
 
 import { computed } from 'vue'
+import { attractionMetaDescription } from '@/utils/attractionDescription'
 import type { Ref } from 'vue'
 import { useHead } from '@unhead/vue'
 import {
@@ -121,7 +122,7 @@ export function useAttractionMeta(attraction: Ref<{
     if (!attr) return null
     return {
       title: placeTitle(attr.name, attr.province),
-      description: attr.description.slice(0, 160),
+      description: attractionMetaDescription(attr),
       url: `/attractions/${attr.slug}`,
       image: attr.image_url,
       type: 'place',

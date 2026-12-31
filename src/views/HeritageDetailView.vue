@@ -7,6 +7,7 @@ import { useWeather } from '@/composables/useWeather'
 import { useFestivals } from '@/composables/useFestivals'
 import { nextFestivalOccurrence, thailandToday } from '@/data/festivalDates.ts'
 import { useLandmarkSchema, useBreadcrumbs, usePageMeta } from '@/composables/useSeo'
+import { SEO_OVERRIDES } from '@/data/seoOverrides'
 import { placeTitle, type LandmarkSchema } from '@/utils/seo'
 import type { HeritageDetail, HeritageImage, HeritageEvent, HeritageMetadata, UpcomingFestival } from '@/types'
 import HeritageGallery from '@/components/features/heritage/HeritageGallery.vue'
@@ -62,6 +63,11 @@ const landmarkSchema = computed<LandmarkSchema | null>(() => {
   }
 })
 useLandmarkSchema(landmarkSchema)
+
+// Short factual summary for a few pages (src/data/seoOverrides.ts)
+const introOverride = computed(() =>
+  site.value ? SEO_OVERRIDES[`/heritage/${site.value.slug}`]?.intro : undefined
+)
 
 // SEO: Breadcrumbs
 useBreadcrumbs([
@@ -339,6 +345,10 @@ onMounted(() => {
             <div class="bg-white rounded-xl shadow-sm p-6">
               <!-- Overview Tab -->
               <div v-if="activeTab === 'overview'" class="space-y-6">
+                <p v-if="introOverride" class="rounded-lg bg-gray-50 p-4 text-gray-700 leading-relaxed">
+                  {{ introOverride }}
+                </p>
+
                 <div>
                   <h2 class="text-lg font-semibold text-gray-900 mb-3">About</h2>
                   <p class="text-gray-600 leading-relaxed whitespace-pre-line">
