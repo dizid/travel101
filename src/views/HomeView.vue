@@ -19,7 +19,7 @@ useStructuredData('website-schema', generateWebSiteSchema())
 const countryStore = useCountryStore()
 const userStore = useUserStore()
 const router = useRouter()
-const { startCheckout, loading: checkoutLoading } = useSubscription()
+const { startCheckout, loading: checkoutLoading, checkoutError } = useSubscription()
 
 // Onboarding wizard: opens only when the visitor asks for it ("Plan my trip",
 // "Set My Preferences"). T-1020 (26 Dec 2026): it used to open by itself on a
@@ -520,6 +520,7 @@ const proFeatures = [
             >
               {{ checkoutLoading ? 'Loading...' : 'Start 7-Day Free Trial' }}
             </button>
+            <p v-if="checkoutError" role="alert" class="text-center text-sm text-red-600 mt-3">{{ checkoutError }}</p>
             <p class="text-center text-xs text-gray-400 mt-3">
               Cancel anytime. No charge for 7 days.
             </p>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@stores/userStore'
 import { useSubscription } from '@/composables/useSubscription'
@@ -23,12 +23,25 @@ import UsageMeter from '@components/ui/UsageMeter.vue'
 const userStore = useUserStore()
 const route = useRoute()
 const router = useRouter()
-const { loading: subLoading, subscriptionStatus, nextBillingDate, startCheckout, openPortal, fetchStatus } = useSubscription()
+const { loading: subLoading, subscriptionStatus, nextBillingDate, startCheckout, openPortal, fetchStatus, checkoutError } = useSubscription()
 const { chatUsage, introUsage, attractionChatUsage, packingUsage, fetchUsage, isPro: isProUsage } = useAIUsage()
 
 // A name with one very long word (e.g. the email name shown when no name is set) may break
 // anywhere in the greeting; otherwise it alone would make the page wider than a phone
 const greetingHasLongWord = computed(() => userStore.displayName.split(/[\s-]+/).some((word) => word.length > 18))
+
+// True after coming back from a finished Stripe checkout (?upgrade=success)
+const justUpgraded = ref(false)
+
+// Coming back from Stripe (or reloading) loads the page before the sign-in check is done,
+// so the billing details are fetched once the member turns out to be signed in.
+watch(() => userStore.isAuthenticated, async (signedIn) => {
+  if (!signedIn) return
+  await fetchStatus()
+  // The Stripe webhook can be a few seconds behind: don't take Pro away right after paying
+  if (justUpgraded.value) userStore.setPro(true)
+  fetchUsage()
+})
 
 onMounted(async () => {
   if (userStore.isAuthenticated) {
@@ -44,6 +57,7 @@ onMounted(async () => {
   }
 
   if (upgradeParam === 'success') {
+    justUpgraded.value = true
     userStore.setPro(true)
   } else if (upgradeParam === 'true' && userStore.isAuthenticated && !userStore.isPro) {
     // (fetchStatus above has set isPro: a Pro user must not get a second subscription)
@@ -83,6 +97,17 @@ const { profileCompleteness } = useProfileCompleteness()
 
 <template>
   <div class="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+    <!-- Confirmation after a finished checkout -->
+    <div v-if="justUpgraded" role="status" class="bg-green-50 border-b border-green-200">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-start gap-3">
+        <CheckCircleFilled class="text-green-600 mt-1 shrink-0" />
+        <div>
+          <p class="font-semibold text-green-900">Welcome to HappyRoam Pro!</p>
+          <p class="text-sm text-green-800">Your Pro features are unlocked. You can manage or cancel your subscription from this page.</p>
+        </div>
+      </div>
+    </div>
+
     <!-- Header -->
     <div class="bg-white border-b border-gray-100">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
@@ -263,6 +288,7 @@ const { profileCompleteness } = useProfileCompleteness()
                 <LoadingOutlined v-if="subLoading" class="animate-spin" />
                 {{ subLoading ? 'Loading...' : 'Start Free Trial' }}
               </button>
+              <p v-if="checkoutError" role="alert" class="text-sm bg-white text-red-700 rounded-lg p-2 mt-2">{{ checkoutError }}</p>
               <p class="text-xs text-primary-200 mt-2">No charge for 7 days · Cancel anytime</p>
             </div>
           </div>
@@ -312,6 +338,7 @@ const { profileCompleteness } = useProfileCompleteness()
               <LoadingOutlined v-if="subLoading" class="animate-spin" />
               Manage Subscription
             </button>
+            <p v-if="checkoutError" role="alert" class="text-sm text-red-600 mt-2">{{ checkoutError }}</p>
           </div>
 
           <!-- AI Usage (free users) -->
