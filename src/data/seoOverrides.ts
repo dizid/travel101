@@ -32,7 +32,7 @@ export const SEO_OVERRIDES: Record<string, SeoOverride> = {
   '/attractions/do-you-ever-social-club-restaurant': {
     title: 'Do You Ever Social Club Chiang Mai: Address & Map',
     description: 'Do You Ever Social Club is a bar in Chiang Mai for nightlife and parties. Find its Siri Mangkalajarn Road address, open the map and see nearby hotels.',
-    intro: 'Do You Ever Social Club is a bar at 56 Siri Mangkalajarn Rd, Tambon Su Thep, Chiang Mai, listed for nightlife, parties and budget visits. Confirm opening hours with the venue.',
+    intro: 'Do You Ever Social Club is a bar at 56 Siri Mangkalajarn Rd, Tambon Su Thep, Chiang Mai, listed under nightlife, party and budget. Confirm opening hours with the venue.',
   },
   '/attractions/rsm-international-academy-recreation-sports-medicine-massage-attraction': {
     title: 'RSM International Academy Chiang Mai: Address & Info',

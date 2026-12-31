@@ -498,7 +498,7 @@ export const pageMeta: Record<string, PageMeta> = {
   },
   medical: {
     title: 'Thailand Hospitals & Medical Care for Travelers',
-    description: 'Medical care in Thailand for travelers: hospitals and clinics, JCI accreditation, dental and surgery price examples, and what to know before you go.',
+    description: 'Medical care in Thailand for travelers: hospitals and clinics, JCI accreditation, example dental and surgery prices, and what to know before you go.',
     url: '/medical',
   },
   '90day': {
