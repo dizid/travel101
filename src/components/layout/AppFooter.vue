@@ -129,7 +129,7 @@ const footerLinks = {
       <!-- Newsletter Section -->
       <div class="mt-12 pt-8 border-t border-gray-800">
         <div class="max-w-md">
-          <NewsletterSignup />
+          <NewsletterSignup dark />
         </div>
       </div>
     </div>
@@ -145,8 +145,9 @@ const footerLinks = {
           Some links on this site are affiliate links. We may earn a commission at no extra cost to you.
         </p>
         <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+          <!-- Pages are prerendered, so after New Year the built year differs from the browser's -->
           <p class="text-sm text-gray-500">
-            © {{ currentYear }} HappyRoam. Made with 💛 for Thailand lovers by
+            <span data-allow-mismatch="text">© {{ currentYear }}</span> HappyRoam. Made with 💛 for Thailand lovers by
             <a href="https://dizid.com/" class="underline underline-offset-2 hover:text-gray-300 transition-colors">Dizid</a>.
           </p>
           <div class="flex items-center gap-6 text-sm text-gray-500">

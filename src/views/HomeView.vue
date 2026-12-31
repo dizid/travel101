@@ -120,12 +120,12 @@ const capabilities: Capability[] = [
 
 const freeFeatures = [
   '400+ Places, 50+ Festivals, 8 UNESCO sites, 46 Guides',
-  'Visa Wizard, TDAC, 90-Day, Visa Countdown',
+  'Visa Wizard, TDAC, 90-Day rules, Visa Countdown',
   'Smart Match — view your matches',
   'AI Chat & tools — 1 use/day per feature',
   // T-0910: "Onward Ticket — $12 per booking" removed while onward booking is paused
-  'Cost Calculator (basic) + Province Safety',
-  '211-phrase Phrasebook, Medical, Emergency',
+  'Cost of living and safety basics',
+  '211-phrase Phrasebook, medical basics, Emergency contacts',
 ]
 
 const proFeatures = [

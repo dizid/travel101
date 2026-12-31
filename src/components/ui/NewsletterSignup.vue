@@ -2,6 +2,12 @@
 import { ref } from 'vue'
 import { SendOutlined, CheckCircleOutlined, LoadingOutlined } from '@ant-design/icons-vue'
 
+// dark: the footer has a dark background, guide pages a light one
+const props = withDefaults(defineProps<{ dark?: boolean; source?: string }>(), {
+  dark: false,
+  source: 'footer',
+})
+
 const email = ref('')
 const status = ref<'idle' | 'loading' | 'success' | 'error'>('idle')
 const errorMessage = ref('')
@@ -20,7 +26,7 @@ async function handleSubmit() {
     const response = await fetch('/api/newsletter', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.value }),
+      body: JSON.stringify({ email: email.value, source: props.source }),
     })
 
     if (response.ok) {
@@ -38,17 +44,17 @@ async function handleSubmit() {
 
 <template>
   <div class="w-full">
-    <h3 class="text-sm font-semibold text-gray-900 mb-3">
+    <h3 class="text-sm font-semibold mb-3" :class="dark ? 'text-white' : 'text-gray-900'">
       Get Travel Tips
     </h3>
-    <p class="text-sm text-gray-600 mb-4">
-      Weekly Thailand travel tips, deals, and hidden gems
+    <p class="text-sm mb-4" :class="dark ? 'text-gray-400' : 'text-gray-600'">
+      Leave your email for Thailand travel tips and updates
     </p>
 
     <!-- Success State -->
     <div v-if="status === 'success'" class="flex items-center gap-2 text-green-600 bg-green-50 p-3 rounded-lg">
       <CheckCircleOutlined />
-      <span class="text-sm">Thanks! Check your inbox for a welcome gift.</span>
+      <span class="text-sm">Thanks! You're on the list.</span>
     </div>
 
     <!-- Form -->
@@ -58,7 +64,7 @@ async function handleSubmit() {
           v-model="email"
           type="email"
           placeholder="your@email.com"
-          class="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          class="w-full px-4 py-2.5 bg-white text-gray-900 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           :disabled="status === 'loading'"
         />
         <p v-if="errorMessage" class="absolute -bottom-5 left-0 text-xs text-red-500">
