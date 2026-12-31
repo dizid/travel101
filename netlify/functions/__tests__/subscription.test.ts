@@ -76,7 +76,8 @@ describe('subscription function', () => {
     // Set required env vars
     setMockEnv('STRIPE_SECRET_KEY', 'sk_test_123')
     setMockEnv('STRIPE_PRO_PRICE_ID', 'price_pro_123')
-    setMockEnv('URL', 'https://example.com')
+    // What Netlify gives while the old domain is still the site's primary domain (T-1285)
+    setMockEnv('URL', 'https://happyroam.travel')
   })
 
   describe('authentication', () => {
@@ -213,6 +214,37 @@ describe('subscription function', () => {
       expect(data.alreadyPro).toBe(true)
       expect(mockStripe.checkout.sessions.create).not.toHaveBeenCalled()
       expect(mockStripe.customers.create).not.toHaveBeenCalled()
+    })
+
+    it('sends buyers back to happyroam.dizid.com while Netlify still names the old domain (T-1285)', async () => {
+      setMockQueryResult('SELECT * FROM user_profiles', [{ user_id: 'user-123', stripe_customer_id: 'cus_existing', is_pro: false }])
+
+      const req = createMockRequest('POST', '/api/subscription', {
+        headers: { 'x-user-id': 'user-123' },
+        body: { action: 'create-checkout' },
+      })
+      await subscriptionHandler(req, mockContext as never)
+
+      expect(mockStripe.checkout.sessions.create.mock.calls[0][0]).toMatchObject({
+        success_url: 'https://happyroam.dizid.com/dashboard?upgrade=success',
+        cancel_url: 'https://happyroam.dizid.com/dashboard?upgrade=canceled',
+      })
+    })
+
+    it('keeps the local address in local development (T-1285)', async () => {
+      setMockEnv('URL', 'http://localhost:8888')
+      setMockQueryResult('SELECT * FROM user_profiles', [{ user_id: 'user-123', stripe_customer_id: 'cus_existing', is_pro: false }])
+
+      const req = createMockRequest('POST', '/api/subscription', {
+        headers: { 'x-user-id': 'user-123' },
+        body: { action: 'create-checkout' },
+      })
+      await subscriptionHandler(req, mockContext as never)
+
+      expect(mockStripe.checkout.sessions.create.mock.calls[0][0]).toMatchObject({
+        success_url: 'http://localhost:8888/dashboard?upgrade=success',
+        cancel_url: 'http://localhost:8888/dashboard?upgrade=canceled',
+      })
     })
 
     it('gives the 7-day trial to a first-time member (T-0572)', async () => {
@@ -403,7 +435,7 @@ describe('subscription function', () => {
       expect(mockStripe.billingPortal.sessions.create).toHaveBeenCalledWith(
         expect.objectContaining({
           customer: 'cus_123',
-          return_url: 'https://example.com/dashboard',
+          return_url: 'https://happyroam.dizid.com/dashboard',
         })
       )
     })
