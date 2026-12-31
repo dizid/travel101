@@ -91,7 +91,7 @@ const whoWeAre = {
   // a "small team", "over a decade living in Thailand" and an "editorial team".
   title: 'Who Builds It',
   paragraphs: [
-    'HappyRoam is built and run by one person: Marc de Ruijter, a Dutch developer (Dizid). There is no team or agency behind it. It started from frustration with generic travel content that reads like it was written by someone who\'s never been here.',
+    'HappyRoam is built and run by one person: Marc de Ruijter, a Dutch developer (dizid). There is no team or agency behind it. It started from frustration with generic travel content that reads like it was written by someone who\'s never been here.',
     'The guides cover the whole country, from Bangkok to Chiang Mai and Phuket to Koh Phangan, with the practical side first: visas, the 90-day reporting, getting around and what things cost.',
     'Recommendations are matched to the travel preferences you set. Rules and dates change, so always confirm visa rules and festival dates with the official source before you travel.',
   ],

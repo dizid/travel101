@@ -119,7 +119,7 @@ const capabilities: Capability[] = [
 ]
 
 const freeFeatures = [
-  '400+ Places, 50+ Festivals, 8 UNESCO sites, 46 Guides',
+  '400+ Places, 50+ Festivals, 8 UNESCO sites, 30+ Guides',
   'Visa Wizard, TDAC, 90-Day rules, Visa Countdown',
   'Smart Match — view your matches',
   'AI Chat & tools — 1 use/day per feature',
@@ -241,7 +241,7 @@ const proFeatures = [
             <span class="hidden md:inline w-px h-4 bg-gray-300" />
             <span><strong class="text-gray-900">8</strong> UNESCO</span>
             <span class="hidden md:inline w-px h-4 bg-gray-300" />
-            <span><strong class="text-gray-900">46</strong> Guides</span>
+            <span><strong class="text-gray-900">30+</strong> Guides</span>
             <span class="hidden md:inline w-px h-4 bg-gray-300" />
             <span><strong class="text-gray-900">211</strong> Phrases</span>
             <span class="hidden md:inline w-px h-4 bg-gray-300" />

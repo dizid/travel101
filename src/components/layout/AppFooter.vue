@@ -148,7 +148,7 @@ const footerLinks = {
           <!-- Pages are prerendered, so after New Year the built year differs from the browser's -->
           <p class="text-sm text-gray-500">
             <span data-allow-mismatch="text">© {{ currentYear }}</span> HappyRoam. Made with 💛 for Thailand lovers by
-            <a href="https://dizid.com/" class="underline underline-offset-2 hover:text-gray-300 transition-colors">Dizid</a>.
+            <a href="https://dizid.com/" class="underline underline-offset-2 hover:text-gray-300 transition-colors">dizid</a>.
           </p>
           <div class="flex items-center gap-6 text-sm text-gray-500">
             <RouterLink to="/privacy" class="hover:text-gray-300 transition-colors">Privacy</RouterLink>
