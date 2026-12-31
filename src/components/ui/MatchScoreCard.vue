@@ -20,11 +20,11 @@ const matchLevel = computed(() => {
 })
 
 const shareText = computed(() =>
-  `I'm a ${props.matchScore}% match with ${props.placeName}! ${matchLevel.value.emoji} Find your perfect Thailand destination at happyroam.travel`
+  `I'm a ${props.matchScore}% match with ${props.placeName}! ${matchLevel.value.emoji} Find your perfect Thailand destination at happyroam.dizid.com`
 )
 
 const shareUrl = computed(() =>
-  `https://happyroam.travel/attractions?highlight=${encodeURIComponent(props.placeName)}`
+  `https://happyroam.dizid.com/attractions?highlight=${encodeURIComponent(props.placeName)}`
 )
 
 async function shareNative() {
@@ -153,7 +153,7 @@ async function copyToClipboard() {
 
       <!-- Branding -->
       <p class="mt-4 text-xs text-white/60">
-        happyroam.travel
+        happyroam.dizid.com
       </p>
     </div>
   </div>

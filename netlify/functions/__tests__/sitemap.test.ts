@@ -61,7 +61,7 @@ describe('sitemap function', () => {
       const response = await handler(request, context)
 
       const xml = await response.text()
-      expect(xml).toContain('<loc>https://happyroam.travel/</loc>')
+      expect(xml).toContain('<loc>https://happyroam.dizid.com/</loc>')
       expect(xml).toContain('<priority>1.0</priority>')
     })
 
@@ -73,7 +73,7 @@ describe('sitemap function', () => {
       const response = await handler(request, context)
 
       const xml = await response.text()
-      expect(xml).toContain('<loc>https://happyroam.travel/visa</loc>')
+      expect(xml).toContain('<loc>https://happyroam.dizid.com/visa</loc>')
       expect(xml).toContain('<priority>0.9</priority>')
     })
 
@@ -85,7 +85,7 @@ describe('sitemap function', () => {
       const response = await handler(request, context)
 
       const xml = await response.text()
-      expect(xml).toContain('<loc>https://happyroam.travel/attractions</loc>')
+      expect(xml).toContain('<loc>https://happyroam.dizid.com/attractions</loc>')
     })
 
     it('should include legal pages with low priority', async () => {
@@ -96,9 +96,9 @@ describe('sitemap function', () => {
       const response = await handler(request, context)
 
       const xml = await response.text()
-      expect(xml).toContain('<loc>https://happyroam.travel/privacy</loc>')
+      expect(xml).toContain('<loc>https://happyroam.dizid.com/privacy</loc>')
       expect(xml).toContain('<priority>0.3</priority>')
-      expect(xml).toContain('<loc>https://happyroam.travel/terms</loc>')
+      expect(xml).toContain('<loc>https://happyroam.dizid.com/terms</loc>')
     })
 
     it('should leave out Pro-only screens that are not prerendered', async () => {
@@ -134,7 +134,7 @@ describe('sitemap function', () => {
       ]
 
       for (const url of staticUrls) {
-        expect(xml).toContain(`<loc>https://happyroam.travel${url}</loc>`)
+        expect(xml).toContain(`<loc>https://happyroam.dizid.com${url}</loc>`)
       }
     })
 
@@ -166,9 +166,9 @@ describe('sitemap function', () => {
       const response = await handler(request, context)
 
       const xml = await response.text()
-      expect(xml).toContain('<loc>https://happyroam.travel/attractions/grand-palace</loc>')
-      expect(xml).toContain('<loc>https://happyroam.travel/attractions/wat-arun</loc>')
-      expect(xml).toContain('<loc>https://happyroam.travel/attractions/koh-phi-phi</loc>')
+      expect(xml).toContain('<loc>https://happyroam.dizid.com/attractions/grand-palace</loc>')
+      expect(xml).toContain('<loc>https://happyroam.dizid.com/attractions/wat-arun</loc>')
+      expect(xml).toContain('<loc>https://happyroam.dizid.com/attractions/koh-phi-phi</loc>')
     })
 
     it('should use updated_at for lastmod', async () => {
@@ -196,7 +196,7 @@ describe('sitemap function', () => {
       const xml = await response.text()
       const today = new Date().toISOString().split('T')[0]
       // The attraction lastmod should be today's date
-      expect(xml).toMatch(new RegExp(`<loc>https://happyroam\\.travel/attractions/grand-palace</loc>\\s*<lastmod>${today}</lastmod>`))
+      expect(xml).toMatch(new RegExp(`<loc>https://happyroam\\.dizid\\.com/attractions/grand-palace</loc>\\s*<lastmod>${today}</lastmod>`))
     })
 
     it('should format URLs correctly (/attractions/:slug)', async () => {
@@ -209,7 +209,7 @@ describe('sitemap function', () => {
       const response = await handler(request, context)
 
       const xml = await response.text()
-      expect(xml).toContain('<loc>https://happyroam.travel/attractions/test-attraction</loc>')
+      expect(xml).toContain('<loc>https://happyroam.dizid.com/attractions/test-attraction</loc>')
     })
 
     it('should set weekly changefreq for attractions', async () => {
@@ -238,7 +238,7 @@ describe('sitemap function', () => {
 
       const xml = await response.text()
       // Attraction URL followed by its priority
-      expect(xml).toMatch(/<loc>https:\/\/happyroam\.travel\/attractions\/grand-palace<\/loc>[\s\S]*?<priority>0\.8<\/priority>/)
+      expect(xml).toMatch(/<loc>https:\/\/happyroam\.dizid\.com\/attractions\/grand-palace<\/loc>[\s\S]*?<priority>0\.8<\/priority>/)
     })
   })
 
@@ -332,7 +332,7 @@ describe('sitemap function', () => {
       const response = await handler(createMockRequest({ method: 'GET', url: '/api/sitemap' }), createMockContext())
       const xml = await response.text()
 
-      expect(xml).toContain('<loc>https://happyroam.travel/attractions/phuket</loc>')
+      expect(xml).toContain('<loc>https://happyroam.dizid.com/attractions/phuket</loc>')
       expect(xml).not.toContain('/attractions/phuket-attraction</loc>')
     })
   })
@@ -345,7 +345,7 @@ describe('sitemap function', () => {
       const xml = await response.text()
 
       for (const path of ['/phrasebook', '/emergency', '/visa-countdown']) {
-        expect(xml).toContain(`<loc>https://happyroam.travel${path}</loc>`)
+        expect(xml).toContain(`<loc>https://happyroam.dizid.com${path}</loc>`)
       }
     })
   })

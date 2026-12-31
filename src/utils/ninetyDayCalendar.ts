@@ -20,6 +20,8 @@ function nextDay(isoDate: string): string {
 function allDayEvent(uid: string, isoDate: string, summary: string, description: string, stamp: string): string {
   return [
     'BEGIN:VEVENT',
+    // An id, not a link: kept on the old domain (T-1086) so a re-import after the move
+    // updates the same reminder instead of adding a second one.
     `UID:${uid}@happyroam.travel`,
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${toIcsDate(isoDate)}`,

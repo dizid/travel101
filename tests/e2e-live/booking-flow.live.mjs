@@ -11,7 +11,7 @@
 // Every console error, page crash, failed request and 4xx/5xx response is
 // logged with the page it happened on; screenshots per step.
 //
-// Usage: node tests/e2e-live/booking-flow.live.mjs [--signup | --account=e2e] [--base=https://happyroam.travel] [--out=<dir>]
+// Usage: node tests/e2e-live/booking-flow.live.mjs [--signup | --account=e2e] [--base=https://happyroam.dizid.com] [--out=<dir>]
 // Writes <out>/report.json, <out>/report.md and <out>/*.png. No secrets are
 // written to <out>: the account's email is shown, its password never.
 import { chromium } from 'playwright'
@@ -26,7 +26,7 @@ const args = Object.fromEntries(
     return [key, value ?? true]
   })
 )
-const BASE = String(args.base || 'https://happyroam.travel').replace(/\/$/, '')
+const BASE = String(args.base || 'https://happyroam.dizid.com').replace(/\/$/, '')
 const OUT = resolve(String(args.out || 'e2e-live-results'))
 const KEY_FILE = join(homedir(), '.config/dizid-keys/happyroam-test.env')
 mkdirSync(OUT, { recursive: true })

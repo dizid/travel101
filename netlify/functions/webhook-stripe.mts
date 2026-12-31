@@ -4,8 +4,9 @@ import { getDb } from './lib/db.mts'
 import { methodNotAllowed, serverError, badRequest, rawJsonResponse } from './lib/responses.mts'
 
 // Signing secrets, tried in this order. One Stripe endpoint per URL, each with
-// its own secret: STRIPE_WEBHOOK_SECRET (happyroam.travel), the optional
-// STRIPE_WEBHOOK_SECRET_NEW (second endpoint, e.g. the happyroam.dizid.com alias),
+// its own secret: STRIPE_WEBHOOK_SECRET (the live endpoint, since Dec 31 2026 at
+// https://happyroam.dizid.com/api/webhook/stripe), the optional
+// STRIPE_WEBHOOK_SECRET_NEW (a second endpoint, if one is ever added),
 // and STRIPE_WEBHOOK_SECRET_DIZID (earlier name for that second secret, still accepted).
 const WEBHOOK_SECRET_NAMES = [
   'STRIPE_WEBHOOK_SECRET',

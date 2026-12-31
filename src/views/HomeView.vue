@@ -281,7 +281,7 @@ const proFeatures = [
         <div class="max-w-3xl mx-auto text-center mb-14">
           <h2 class="text-2xl md:text-3xl font-display font-bold text-gray-900 mb-3">What is HappyRoam?</h2>
           <p class="text-base md:text-lg text-gray-700 leading-relaxed">
-            HappyRoam (happyroam.travel) is a Thailand-only travel guide and trip planner for first-time
+            HappyRoam (happyroam.dizid.com) is a Thailand-only travel guide and trip planner for first-time
             visitors, digital nomads and long-stay travellers. It puts visa and arrival-card help, 400+ places,
             festivals and UNESCO heritage sites, safety and hospital information, and a Thai phrasebook in one
             app, and most of it is free. Pro adds unlimited AI itineraries, packing lists and travel chat for
@@ -603,7 +603,7 @@ const proFeatures = [
              onward tickets are paused. -->
         <ShareBar
           class="mt-12 text-white"
-          url="https://happyroam.travel/"
+          url="https://happyroam.dizid.com/"
           title="HappyRoam - Thailand Travel Guide"
           text="Planning Thailand? HappyRoam has 400+ places, 50+ festivals and 211 Thai phrases, plus visa help. Free to start:"
           heading="Share HappyRoam"
