@@ -1,6 +1,6 @@
 # HappyRoam Thailand
 
-> HappyRoam (https://happyroam.dizid.com) is a Thailand-only travel guide and planner: 400+ places, festivals and UNESCO heritage sites, visa and arrival-card help, safety and medical information, plus AI tools for itineraries, packing and travel questions. Most of it is free; Pro ($10/month, 7-day free trial) unlocks unlimited AI use. Made by Dizid (https://dizid.com).
+> HappyRoam (https://happyroam.dizid.com) is a Thailand-only travel guide and planner: 400+ places, festivals and UNESCO heritage sites, visa and arrival-card help, safety and medical information, plus AI tools for itineraries, packing and travel questions. Most of it is free; Pro ($10/month, 7-day free trial) unlocks unlimited AI use. Made by dizid (https://dizid.com).
 
 ## Visa and entry
 - [Visa wizard](https://happyroam.dizid.com/visa): find the right Thailand visa (visa exemption, tourist, DTV digital nomad, retirement, Elite) with requirements and timelines.

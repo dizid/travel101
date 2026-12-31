@@ -289,14 +289,14 @@ function getPriceLabel(range: string) {
             <span class="text-green-500 mt-0.5">✓</span>
             <div>
               <strong class="text-gray-800">Dental Work</strong>
-              <p class="text-gray-600 text-xs">An implant with crown costs about 65,000-134,000 THB at Bangkok Hospital (its price list, valid to 31 Dec 2026). Veneers, crowns, and cosmetic dentistry are also common reasons to come.</p>
+              <p class="text-gray-600 text-xs">An implant with crown costs about 65,000-134,000 THB at Bangkok Hospital (its 2026 price list). Veneers, crowns, and cosmetic dentistry are also common reasons to come.</p>
             </div>
           </div>
           <div class="flex items-start gap-2">
             <span class="text-green-500 mt-0.5">✓</span>
             <div>
               <strong class="text-gray-800">Orthopedic Surgery</strong>
-              <p class="text-gray-600 text-xs">Total knee replacement (one knee) from 310,000 THB excluding the implant at Bangkok Hospital (4 nights, valid to 31 Dec 2026). Check each hospital's package page for hip prices.</p>
+              <p class="text-gray-600 text-xs">Total knee replacement (one knee) from 310,000 THB excluding the implant at Bangkok Hospital (4 nights, 2026 package price). Check each hospital's package page for hip prices.</p>
             </div>
           </div>
           <div class="flex items-start gap-2">
@@ -318,23 +318,23 @@ function getPriceLabel(range: string) {
         <ul class="space-y-2 text-gray-700 text-sm">
           <li class="flex items-start gap-2">
             <span class="text-primary-500">•</span>
-            <strong>JCI accreditation</strong> means the hospital meets international safety and quality standards. Around 60 hospitals in Thailand held it in 2024; JCI's own directory has the current list.
+            <span><strong>JCI accreditation</strong> means the hospital meets international safety and quality standards. Around 60 hospitals in Thailand held it in 2024; JCI's own directory has the current list.</span>
           </li>
           <li class="flex items-start gap-2">
             <span class="text-primary-500">•</span>
-            <strong>Ask for prices first</strong> — consultation fees differ per hospital (Samitivej's online consultation, for example, starts at 500 THB for 15 minutes). Ask for a written estimate before you travel.
+            <span><strong>Ask for prices first</strong> — consultation fees differ per hospital (Samitivej's online consultation, for example, starts at 500 THB for 15 minutes). Ask for a written estimate before you travel.</span>
           </li>
           <li class="flex items-start gap-2">
             <span class="text-primary-500">•</span>
-            <strong>Travel insurance</strong> — check your policy covers pre-planned medical procedures. Standard travel insurance usually doesn't. Consider specialized medical travel insurance.
+            <span><strong>Travel insurance</strong> — check your policy covers pre-planned medical procedures. Standard travel insurance usually doesn't. Consider specialized medical travel insurance.</span>
           </li>
           <li class="flex items-start gap-2">
             <span class="text-primary-500">•</span>
-            <strong>Plan recovery time</strong> — don't schedule flights immediately after procedures. Bangkok hotels near hospitals offer medical recovery packages.
+            <span><strong>Plan recovery time</strong> — don't schedule flights immediately after procedures. Bangkok hotels near hospitals offer medical recovery packages.</span>
           </li>
           <li class="flex items-start gap-2">
             <span class="text-primary-500">•</span>
-            <strong>Bring records</strong> — bring X-rays, medical history, and prescriptions from your home doctor. Most hospitals accept emailed records in advance.
+            <span><strong>Bring records</strong> — bring X-rays, medical history, and prescriptions from your home doctor. Most hospitals accept emailed records in advance.</span>
           </li>
         </ul>
       </div>
