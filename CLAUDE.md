@@ -330,7 +330,7 @@ VITE_GETYOURGUIDE_AFFILIATE_ID    # GetYourGuide tours
 VITE_SAFETYWING_AFFILIATE_ID      # SafetyWing travel insurance
 
 # System
-URL                       # Base URL for callbacks
+URL                       # Set by Netlify (primary domain); Stripe return links use lib/site.mts instead (T-1285)
 ```
 
 ## Preferences

@@ -2,6 +2,7 @@ import type { Context, Config } from '@netlify/functions'
 import Stripe from 'stripe'
 import { getDb } from './lib/db.mts'
 import { requireAuth } from './lib/auth.mts'
+import { getBaseUrl } from './lib/site.mts'
 
 function getStripe() {
   const secretKey = Netlify.env.get('STRIPE_SECRET_KEY')
@@ -76,7 +77,7 @@ export default async (req: Request, context: Context) => {
             })
           }
 
-          const baseUrl = Netlify.env.get('URL') || 'http://localhost:8888'
+          const baseUrl = getBaseUrl()
 
           // A member whose renewal failed has is_pro = false but keeps their subscription id.
           // A new checkout would open a SECOND subscription while Stripe keeps retrying the
@@ -158,7 +159,7 @@ export default async (req: Request, context: Context) => {
             })
           }
 
-          const baseUrl = Netlify.env.get('URL') || 'http://localhost:8888'
+          const baseUrl = getBaseUrl()
           const session = await stripe.billingPortal.sessions.create({
             customer: userResult[0].stripe_customer_id,
             return_url: `${baseUrl}/dashboard`,
