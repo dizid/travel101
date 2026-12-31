@@ -516,6 +516,25 @@ export const useCountryStore = defineStore('country', () => {
     return result.visa
   }
 
+  // Search all places on the server. The list holds only the API's first page, so
+  // filtering it in the browser missed most places. Returns null when the call fails.
+  async function searchAttractions(query: string, options?: { category?: string; hiddenGemsOnly?: boolean }) {
+    const params = new URLSearchParams({ q: query })
+    if (options?.category) params.set('category', options.category)
+    if (options?.hiddenGemsOnly) params.set('hidden_gems', 'true')
+    try {
+      const response = await get<AttractionListResponse>(`/attractions?${params.toString()}`, { requiresAuth: false })
+      if (!response?.attractions) return null
+      return {
+        attractions: response.attractions.map(transformAttraction),
+        total: response.total ?? response.attractions.length,
+      }
+    } catch (error) {
+      console.error('Failed to search attractions:', error)
+      return null
+    }
+  }
+
   // Fetch attractions from API (or pre-fetched data during SSG)
   async function fetchAttractions(options?: {
     category?: string
@@ -729,6 +748,7 @@ export const useCountryStore = defineStore('country', () => {
     getVisaForProfile,
     getVisaForProfileSimple,
     fetchAttractions,
+    searchAttractions,
     fetchAttractionBySlug,
     fetchMatchedAttractions,
     getAttractionById,

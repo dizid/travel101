@@ -191,6 +191,25 @@ describe('attractions function', () => {
     })
   })
 
+  describe('GET /api/attractions?q= - search all places', () => {
+    it('should search on the server and report the full match count', async () => {
+      setMockQueryResult('full_count', [{ ...mockAttraction, full_count: '3' }])
+
+      const response = await attractionsHandler(
+        createMockRequest('GET', 'https://test.netlify.app/api/attractions?q=%20PALACE%20'),
+        mockContext as any
+      )
+      const body = await parseResponse<any>(response)
+
+      expect(response.status).toBe(200)
+      expect(body.total).toBe(3)
+      expect(body.hasMore).toBe(true)
+      expect(body.attractions[0].slug).toBe('grand-palace')
+      expect(body.attractions[0].full_count).toBeUndefined()
+      expect(getMockQueryLog()).toHaveLength(1)
+    })
+  })
+
   describe('GET /api/attractions/matched', () => {
     it('never lists AI-written hidden gems while they are held (T-0553)', async () => {
       for (const path of ['/api/attractions', '/api/attractions?hidden_gems=true', '/api/attractions?province=Bangkok']) {

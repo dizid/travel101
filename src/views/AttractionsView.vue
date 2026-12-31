@@ -114,6 +114,34 @@ interface Suggestion {
   category?: AttractionCategory | 'all' | 'hidden'
 }
 
+// Server search over all places; null until the answer for the typed text is in
+const searchResults = ref<{ query: string; attractions: typeof countryStore.attractions; total: number } | null>(null)
+const activeSearch = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+  return searchResults.value?.query === query ? searchResults.value : null
+})
+// What search suggestions and results are picked from
+const searchPool = computed(() => activeSearch.value?.attractions ?? countryStore.attractions)
+
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+let searchRequest = 0
+watch([searchQuery, activeCategory, showHiddenOnly], () => {
+  clearTimeout(searchTimer)
+  const request = ++searchRequest
+  searchResults.value = null
+  const query = searchQuery.value.trim().toLowerCase()
+  if (query.length < 2) return
+  searchTimer = setTimeout(async () => {
+    const category = activeCategory.value
+    const found = await countryStore.searchAttractions(query, {
+      category: category === 'all' || category === 'hidden' ? undefined : category,
+      hiddenGemsOnly: showHiddenOnly.value,
+    })
+    // A newer keystroke or tab wins over a slow older answer
+    if (found && request === searchRequest) searchResults.value = { query, ...found }
+  }, 300)
+})
+
 const suggestions = computed<Suggestion[]>(() => {
   if (!searchQuery.value || searchQuery.value.length < 2) return []
 
@@ -121,7 +149,7 @@ const suggestions = computed<Suggestion[]>(() => {
   const results: Suggestion[] = []
 
   // Match attractions by name (limit to 5)
-  const matchingPlaces = countryStore.attractions
+  const matchingPlaces = searchPool.value
     .filter(a => a.name?.toLowerCase().includes(query))
     .slice(0, 5)
     .map(a => ({
@@ -236,6 +264,9 @@ watch(searchQuery, () => {
 })
 
 const filteredAttractions = computed(() => {
+  // Server search results are already filtered on text, category and hidden gems
+  if (activeSearch.value) return activeSearch.value.attractions
+
   // Use personalized sorting if enabled and user has profile
   let results = (showPersonalized.value && hasProfile.value)
     ? sortedByMatch.value
@@ -435,8 +466,8 @@ async function setCategory(cat: typeof activeCategory.value) {
       <!-- Results count -->
       <p class="text-sm text-gray-500 mb-4">
         <LoadingOutlined v-if="countryStore.attractionsLoading" class="mr-2" />
-        <template v-if="countryStore.attractionsTotal > filteredAttractions.length">
-          Showing {{ filteredAttractions.length }} of {{ countryStore.attractionsTotal }} places
+        <template v-if="(activeSearch?.total ?? countryStore.attractionsTotal) > filteredAttractions.length">
+          Showing {{ filteredAttractions.length }} of {{ activeSearch?.total ?? countryStore.attractionsTotal }} places
         </template>
         <template v-else>
           {{ filteredAttractions.length }} places found
