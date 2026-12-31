@@ -2,7 +2,6 @@
 import { RouterView } from 'vue-router'
 import AppHeader from '@components/layout/AppHeader.vue'
 import AppFooter from '@components/layout/AppFooter.vue'
-import ExitIntentPopup from '@components/ui/ExitIntentPopup.vue'
 import { useAuth } from '@/composables/useAuth'
 
 // Initialize auth on app load - checks session and syncs profile
@@ -20,7 +19,6 @@ useAuth()
       </RouterView>
     </main>
     <AppFooter />
-    <ExitIntentPopup />
   </div>
 </template>
 
