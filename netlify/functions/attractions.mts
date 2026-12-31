@@ -159,6 +159,25 @@ async function handleList(req: Request, db: ReturnType<typeof getDb>, url: URL) 
   const limit = parsePositiveInt(url.searchParams.get('limit'), DEFAULT_LIMIT, MAX_LIMIT)
   const offset = parsePositiveInt(url.searchParams.get('offset'), 0)
 
+  // Text search runs over every place, not only the page the list has loaded (T-1133)
+  const search = url.searchParams.get('q')?.trim().toLowerCase().slice(0, 100)
+  if (search) {
+    const rows = await db`
+      SELECT *, COUNT(*) OVER() AS full_count FROM attractions
+      WHERE (strpos(lower(name), ${search}) > 0 OR strpos(lower(COALESCE(province, '')), ${search}) > 0 OR strpos(lower(COALESCE(description, '')), ${search}) > 0)
+        AND (${category || null}::text IS NULL OR category = ${category || null})
+        AND (${hiddenGemsOnly}::boolean IS FALSE OR is_hidden_gem = true)
+        AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected'
+      ORDER BY (CASE WHEN strpos(lower(name), ${search}) > 0 THEN 0 ELSE 1 END), name LIMIT ${MAX_LIMIT}
+    `
+    const found = rows.length ? parseInt(rows[0].full_count) : 0
+    return json({
+      attractions: rows.map(({ full_count: _count, ...row }) => cleanAiAttraction(row as Attraction)),
+      total: found,
+      hasMore: found > rows.length,
+    })
+  }
+
   // Build query dynamically using tagged template literals (parameterized)
   // This approach handles all filter combinations without duplication
   let attractions: Attraction[]
