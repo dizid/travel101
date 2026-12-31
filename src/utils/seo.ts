@@ -30,7 +30,7 @@ export interface AttractionSchema {
   isHiddenGem?: boolean
 }
 
-const BASE_URL = 'https://happyroam.travel'
+const BASE_URL = 'https://happyroam.dizid.com'
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`
 const SITE_NAME = 'HappyRoam Thailand'
 

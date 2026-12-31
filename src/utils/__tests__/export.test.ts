@@ -175,7 +175,7 @@ describe('export utils', () => {
 
     it('includes footer branding', () => {
       const text = generateTextItinerary(makeItinerary())
-      expect(text).toContain('HappyRoam.travel')
+      expect(text).toContain('HappyRoam (happyroam.dizid.com)')
     })
 
     it('includes activity descriptions', () => {

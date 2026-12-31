@@ -40,6 +40,8 @@ export function generateIcsCalendar(itinerary: Itinerary): string {
         `SUMMARY:${activity.title}`,
         `LOCATION:${day.location}`,
         `DESCRIPTION:${(activity.description || '').replace(/\n/g, '\\n')}${activity.estimatedCostThb ? ` (฿${activity.estimatedCostThb})` : ''}`,
+        // The UID is an id, not a link: kept on the old domain (T-1086) so a calendar
+        // that imported this trip before the move updates the event instead of doubling it.
         `UID:${activity.id}@happyroam.travel`,
         'END:VEVENT',
       ].join('\r\n')
@@ -116,7 +118,7 @@ export function generateTextItinerary(itinerary: Itinerary): string {
   }
 
   lines.push('')
-  lines.push('Created with HappyRoam.travel 🌏')
+  lines.push('Created with HappyRoam (happyroam.dizid.com) 🌏')
 
   return lines.join('\n')
 }

@@ -12,7 +12,7 @@
 # cookie on the neonauth host: Safari before 26.2 (and any browser that blocks
 # third-party cookies without honouring "Partitioned") drops it, so sign-up
 # and sign-in silently failed there. Through this rewrite the cookie is
-# first-party for happyroam.travel (Better Auth's recommended fix for Safari).
+# first-party for the site's own domain (Better Auth's recommended fix for Safari).
 # Neon answers with Cache-Control: no-store, so the CDN keeps nothing. Must
 # stay above the SPA fallback rules. The app also mints its API token here
 # (/neon-auth/token, src/lib/authToken.ts); the JWT issuer stays Neon's own
@@ -131,34 +131,46 @@
   status = 200
   force = true
 
-# happyroam.dizid.com is a second domain on this site (T-0647); happyroam.travel stays the
-# real address (T-0698, Dec 3 2026). Every page on the alias moves to the same path on
-# happyroam.travel, so Google sees one site, not two copies. These rules sit below the
-# /api and /neon-auth rules on purpose: those match first and keep working on the alias,
-# because a Stripe webhook may be added at https://happyroam.dizid.com/api/webhook/stripe
-# (T-0695) and Stripe does not follow redirects. Never add a rule that sends
-# happyroam.travel to the alias.
+# happyroam.dizid.com is the real address since Dec 31 2026 (T-1086, Marc: happyroam.travel
+# is not renewed and expires Jan 15 2027). Every page on the old domain (+www) and on the
+# Netlify default address moves to the same path on happyroam.dizid.com (the query string
+# is kept), so links and Google rankings carry over. These rules sit below the /api and
+# /neon-auth rules on purpose: those match first and keep answering on every host, because
+# Stripe does not follow redirects and a tab still open on the old domain must keep working.
+# Deploy previews (<id>--travel303.netlify.app) are a different host and are not redirected.
 [[redirects]]
-  from = "https://happyroam.dizid.com/*"
-  to = "https://happyroam.travel/:splat"
+  from = "https://happyroam.travel/*"
+  to = "https://happyroam.dizid.com/:splat"
   status = 301
   force = true
 
 [[redirects]]
-  from = "http://happyroam.dizid.com/*"
-  to = "https://happyroam.travel/:splat"
+  from = "http://happyroam.travel/*"
+  to = "https://happyroam.dizid.com/:splat"
   status = 301
   force = true
 
 [[redirects]]
-  from = "https://www.happyroam.dizid.com/*"
-  to = "https://happyroam.travel/:splat"
+  from = "https://www.happyroam.travel/*"
+  to = "https://happyroam.dizid.com/:splat"
   status = 301
   force = true
 
 [[redirects]]
-  from = "http://www.happyroam.dizid.com/*"
-  to = "https://happyroam.travel/:splat"
+  from = "http://www.happyroam.travel/*"
+  to = "https://happyroam.dizid.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://travel303.netlify.app/*"
+  to = "https://happyroam.dizid.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://travel303.netlify.app/*"
+  to = "https://happyroam.dizid.com/:splat"
   status = 301
   force = true
 

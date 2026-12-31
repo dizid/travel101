@@ -52,7 +52,7 @@ describe('seo utils', () => {
     it('should generate correct URL from slug', () => {
       const schema = JSON.parse(generateAttractionSchema(attraction))
 
-      expect(schema.url).toBe('https://happyroam.travel/attractions/wat-phra-kaew')
+      expect(schema.url).toBe('https://happyroam.dizid.com/attractions/wat-phra-kaew')
     })
 
     it('should use default image when none provided', () => {
@@ -82,7 +82,7 @@ describe('seo utils', () => {
 
       expect(schema['@type']).toBe('Organization')
       expect(schema.name).toBe('HappyRoam Thailand')
-      expect(schema.url).toBe('https://happyroam.travel')
+      expect(schema.url).toBe('https://happyroam.dizid.com')
       // sameAs removed — don't add social links until accounts exist
       expect(schema.sameAs).toBeUndefined()
     })
@@ -108,7 +108,7 @@ describe('seo utils', () => {
       const items = [{ name: 'Test', url: '/test' }]
       const schema = JSON.parse(generateBreadcrumbSchema(items))
 
-      expect(schema.itemListElement[0].item).toBe('https://happyroam.travel/test')
+      expect(schema.itemListElement[0].item).toBe('https://happyroam.dizid.com/test')
     })
   })
 
@@ -155,7 +155,7 @@ describe('seo utils', () => {
     it('should generate correct URL from slug', () => {
       const schema = JSON.parse(generateEventSchema(event))
 
-      expect(schema.url).toBe('https://happyroam.travel/festivals/songkran')
+      expect(schema.url).toBe('https://happyroam.dizid.com/festivals/songkran')
     })
   })
 
@@ -261,15 +261,15 @@ describe('seo utils', () => {
       expect(schema['@type']).toBe('WebSite')
       expect(schema.name).toBe('HappyRoam Thailand')
       expect(schema.alternateName).toBe('HappyRoam')
-      expect(schema.url).toBe('https://happyroam.travel/')
+      expect(schema.url).toBe('https://happyroam.dizid.com/')
     })
 
-    it('should use ids on the canonical host, not the happyroam.dizid.com alias (T-0698)', () => {
+    it('should use ids on the canonical host happyroam.dizid.com, not the old happyroam.travel (T-1086)', () => {
       const schema = JSON.parse(generateWebSiteSchema())
 
-      expect(schema['@id']).toBe('https://happyroam.travel/#website')
-      expect(schema.publisher['@id']).toBe('https://happyroam.travel/#organization')
-      expect(JSON.stringify(schema)).not.toContain('dizid.com')
+      expect(schema['@id']).toBe('https://happyroam.dizid.com/#website')
+      expect(schema.publisher['@id']).toBe('https://happyroam.dizid.com/#organization')
+      expect(JSON.stringify(schema)).not.toContain('happyroam.travel')
     })
 
     it('should not offer a search action (retired by Google; /attractions ignores ?search=)', () => {

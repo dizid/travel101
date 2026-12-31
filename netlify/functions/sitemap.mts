@@ -2,7 +2,7 @@ import type { Context } from '@netlify/functions'
 import { neon } from '@neondatabase/serverless'
 import { isDuplicatePage } from '../../src/data/duplicatePages.ts'
 
-const BASE_URL = 'https://happyroam.travel'
+const BASE_URL = 'https://happyroam.dizid.com'
 
 export default async function handler(_req: Request, _context: Context) {
   const databaseUrl = Netlify.env.get('DATABASE_URL')

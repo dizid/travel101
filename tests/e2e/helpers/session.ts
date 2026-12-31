@@ -22,7 +22,7 @@ export async function mockSignedIn(page: Page, { pro = false }: { pro?: boolean 
         },
         user: {
           id: 'e2e-test-user',
-          email: 'e2e@happyroam.travel',
+          email: 'e2e@happyroam.dizid.com',
           name: 'E2E Traveler',
         },
       }),

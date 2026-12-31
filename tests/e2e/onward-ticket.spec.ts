@@ -23,7 +23,7 @@ async function mockAuthenticatedSession(page: import('@playwright/test').Page) {
         },
         user: {
           id: 'e2e-test-user',
-          email: 'e2e@happyroam.travel',
+          email: 'e2e@happyroam.dizid.com',
           name: 'E2E Traveler',
         },
       }),
@@ -644,7 +644,7 @@ test.describe('Onward Ticket - Full Booking Flow (Pro)', () => {
     // ── Step 2: Fill passenger details ──
     await fillPassenger(page, {
       firstName: 'Test', lastName: 'Traveler', gender: 'm',
-      email: 'test@happyroam.travel', phone: '+66812345678',
+      email: 'test@happyroam.dizid.com', phone: '+66812345678',
     })
 
     // ── Step 2→3: Submit (Pro — no payment needed) ──
@@ -679,7 +679,7 @@ test.describe('Onward Ticket - Full Booking Flow (Pro)', () => {
     await page.getByRole('button', { name: /search flights/i }).click()
     await expect(page.getByText('AirAsia')).toBeVisible({ timeout: 10000 })
     await page.getByText('AirAsia').click()
-    await fillPassenger(page, { firstName: 'Test', lastName: 'Traveler', gender: 'm', email: 'test@happyroam.travel', phone: '+66812345678' })
+    await fillPassenger(page, { firstName: 'Test', lastName: 'Traveler', gender: 'm', email: 'test@happyroam.dizid.com', phone: '+66812345678' })
     const reserveBtn = page.getByRole('button', { name: /reserve flight/i })
     await reserveBtn.scrollIntoViewIfNeeded()
     await reserveBtn.click()
@@ -701,7 +701,7 @@ test.describe('Onward Ticket - Full Booking Flow (Pro)', () => {
     await page.getByRole('button', { name: /search flights/i }).click()
     await expect(page.getByText('AirAsia')).toBeVisible({ timeout: 10000 })
     await page.getByText('AirAsia').click()
-    await fillPassenger(page, { firstName: 'Test', lastName: 'Traveler', gender: 'm', email: 'test@happyroam.travel', phone: '+66812345678' })
+    await fillPassenger(page, { firstName: 'Test', lastName: 'Traveler', gender: 'm', email: 'test@happyroam.dizid.com', phone: '+66812345678' })
     const reserveBtn2 = page.getByRole('button', { name: /reserve flight/i })
     await reserveBtn2.scrollIntoViewIfNeeded()
     await reserveBtn2.click()
