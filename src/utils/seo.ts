@@ -487,8 +487,8 @@ export const pageMeta: Record<string, PageMeta> = {
     url: '/heritage',
   },
   festivals: {
-    title: 'Thai Festivals & Events',
-    description: 'Discover 50+ Thai festivals — Songkran, Loy Krathong, Yi Peng, and more. Dates, locations, tips, and crowd levels for 2026.',
+    title: 'Thailand Festivals Calendar & Dates',
+    description: 'Thailand festivals calendar with dates and places for 50+ events, including Songkran, Loy Krathong and Yi Peng. Browse by month, type or region.',
     url: '/festivals',
   },
   safety: {
@@ -497,8 +497,8 @@ export const pageMeta: Record<string, PageMeta> = {
     url: '/safety',
   },
   medical: {
-    title: 'Medical Tourism in Thailand',
-    description: 'Top hospitals and clinics in Thailand for medical tourism. JCI-accredited facilities, dental care, and wellness retreats.',
+    title: 'Thailand Hospitals & Medical Care for Travelers',
+    description: 'Medical care in Thailand for travelers: hospitals and clinics, JCI accreditation, example dental and surgery prices, and what to know before you go.',
     url: '/medical',
   },
   '90day': {

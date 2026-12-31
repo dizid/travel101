@@ -36,6 +36,7 @@ import AffiliateButton from '@/components/common/AffiliateButton.vue'
 import { useAttractionMeta, useAttractionSchema, useBreadcrumbs } from '@/composables/useSeo'
 import { useFavorites } from '@/composables/useFavorites'
 import ShareButton from '@/components/ui/ShareButton.vue'
+import { SEO_OVERRIDES } from '@/data/seoOverrides'
 import MatchScoreCard from '@/components/ui/MatchScoreCard.vue'
 import WeatherWidget from '@/components/features/WeatherWidget.vue'
 import { useGuides, type Guide } from '@/composables/useGuides'
@@ -180,6 +181,11 @@ const attractionForSchema = computed(() => {
 
 useAttractionMeta(attractionForSeo)
 useAttractionSchema(attractionForSchema)
+// Short factual intro for a few pages (src/data/seoOverrides.ts)
+const introOverride = computed(() =>
+  attraction.value ? SEO_OVERRIDES[`/attractions/${attraction.value.slug}`]?.intro : undefined
+)
+
 useBreadcrumbs([
   { name: 'Home', url: '/' },
   { name: 'Places', url: '/attractions' },
@@ -501,7 +507,7 @@ const gradientClass = computed(() => {
 
           <div class="prose prose-gray max-w-none mb-8">
             <p class="text-lg text-gray-600 leading-relaxed">
-              {{ attraction.description }}
+              {{ introOverride ?? attraction.description }}
             </p>
 
             <div v-if="attraction.about" class="mt-6">
