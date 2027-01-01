@@ -1,7 +1,6 @@
 import { ref, computed, onMounted } from 'vue'
 import { useUserStore } from '@/stores/userStore'
 import { useApi } from './useApi'
-import { authClient } from '@/lib/auth'
 
 interface NeonUser {
   id: string
@@ -25,6 +24,13 @@ export function signUp(redirectUrl?: string) {
   window.location.href = url
 }
 
+// The auth library (Neon Auth, Better Auth, Zod) is ~200 KB of script. useAuth runs on
+// every page (App.vue), so it is imported here on demand: it downloads in its own file
+// after the page is on screen instead of being part of the main bundle (T-1188).
+async function loadAuthClient() {
+  return (await import('@/lib/auth')).authClient
+}
+
 export function useAuth() {
   const userStore = useUserStore()
   const { post, put } = useApi()
@@ -36,6 +42,7 @@ export function useAuth() {
   async function checkSession() {
     isLoading.value = true
     try {
+      const authClient = await loadAuthClient()
       const result = await authClient.getSession()
       if (result.data?.user) {
         const user = result.data.user as NeonUser
@@ -86,6 +93,7 @@ export function useAuth() {
 
   async function signOut() {
     try {
+      const authClient = await loadAuthClient()
       await authClient.signOut()
       currentUser.value = null
       userStore.clearProfile()
