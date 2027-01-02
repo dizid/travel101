@@ -212,9 +212,11 @@ export default async (req: Request, context: Context) => {
     }
   } catch (error) {
     console.error('Alerts error:', error)
-    const message = error instanceof Error ? error.message : 'Internal server error'
-    const status = message.includes('Pro subscription') ? 403 : 500
-    return json({ error: message }, status)
+    // Only our own message goes to the browser; a database error text names tables and columns (T-1199)
+    if (error instanceof Error && error.message === 'Pro subscription required') {
+      return json({ error: error.message }, 403)
+    }
+    return json({ error: 'Internal server error' }, 500)
   }
 }
 
@@ -252,6 +254,8 @@ const VISA_CONFIGS: Record<string, VisaConfig> = {
 const DEFAULT_VISA_CONFIG: VisaConfig = { label: 'stay', duration: 30, extensible: false, reporting90: false }
 
 const DAY_MS = 24 * 60 * 60 * 1000
+// No Thai visa gives a longer stay per entry; it also bounds the 90-day report loop (T-1199)
+const MAX_STAY_DAYS = 3660
 // 90-day report: from 15 days before the due date; online (TM.47 site) until 7 days before it,
 // in person until 7 days after it; later than that = 2,000 THB fine (immigration.go.th page_id=1666)
 const REPORT_OPENS_DAYS_BEFORE = 15
@@ -288,6 +292,9 @@ async function setupVisaAlerts(
     const parsedExpiry = parseIsoDate(visaExpiryDate)
     if (!parsedExpiry || parsedExpiry <= entryDateObj) {
       return json({ error: 'The expiry date must be a valid date after your entry date.' }, 400)
+    }
+    if (parsedExpiry > addDays(entryDateObj, MAX_STAY_DAYS)) {
+      return json({ error: 'The expiry date is too far after your entry date. Please check both dates.' }, 400)
     }
     expiryDate = parsedExpiry
   } else if (config.duration === null) {

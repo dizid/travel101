@@ -263,6 +263,8 @@
 # functions; Neon Auth through the /neon-auth/* proxy). Checked on 21 live pages with this
 # policy swapped in: all render; the one report left is Zod's own eval probe (it tries
 # new Function("") and falls back when blocked; Zod comes in with the Neon Auth client).
+# T-1199 (Jan 2 2027): object-src, base-uri, form-action and frame-ancestors added (no plugins, no
+# changed base address, forms only to our own site, no framing).
 # 'unsafe-inline' stays: vite-ssg puts each page's own inline state script in the HTML.
 [[headers]]
   for = "/*"
@@ -271,7 +273,7 @@
     X-XSS-Protection = "1; mode=block"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://*.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.stripe.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://*.g.doubleclick.net; frame-src 'self' https://js.stripe.com https://hooks.stripe.com"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://*.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.stripe.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://*.g.doubleclick.net; frame-src 'self' https://js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     Permissions-Policy = "geolocation=(self), microphone=(), camera=()"
 
 # Cache static assets

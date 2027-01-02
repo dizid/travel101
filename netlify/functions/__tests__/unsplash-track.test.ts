@@ -85,4 +85,25 @@ describe('unsplash-track', () => {
       expect.any(Object)
     )
   })
+
+  it('never sends an id that could reach another Unsplash address (T-1199)', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({ ok: true })
+    global.fetch = mockFetch
+    for (const id of ['../../me?x=', 'a/b', '..', 'a?b', 'x'.repeat(41)]) {
+      const res = await handler(createMockRequest('GET', `/api/unsplash-track?id=${encodeURIComponent(id)}`), mockContext)
+      expect(res.status).toBe(400)
+    }
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it('limits calls per address (T-1199)', async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true })
+    const context = { ...createMockContext(), ip: '203.0.113.77' }
+    const statuses: number[] = []
+    for (let i = 0; i < 21; i++) {
+      statuses.push((await handler(createMockRequest('GET', '/api/unsplash-track?id=photo123'), context)).status)
+    }
+    expect(statuses.slice(0, 20).every(status => status === 200)).toBe(true)
+    expect(statuses[20]).toBe(429)
+  })
 })

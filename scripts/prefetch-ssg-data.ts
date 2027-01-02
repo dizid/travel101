@@ -232,7 +232,7 @@ export async function prefetchSSGData(): Promise<PrefetchResult> {
     // Batch fetch all data in parallel (~10 queries)
     results = await Promise.all([
       sql`SELECT * FROM attractions WHERE verification_status != 'rejected' AND NOT (COALESCE(data_source, '') = 'ai_generated' AND is_hidden_gem IS TRUE AND metadata->>'factCheckedAt' IS NULL) AND verification_status IS DISTINCT FROM 'rejected' ORDER BY name`,
-      sql`SELECT id, attraction_id, tip_type, title, content, is_pro_only, sort_order, created_at FROM attraction_tips ORDER BY attraction_id, sort_order, created_at`,
+      sql`SELECT id, attraction_id, tip_type, title, CASE WHEN is_pro_only THEN NULL ELSE content END AS content, is_pro_only, sort_order, created_at FROM attraction_tips ORDER BY attraction_id, sort_order, created_at`,
       // Pro-only secret text stays out of the public HTML (same redaction as attractions.mts)
       sql`SELECT id, attraction_id, secret_type, title, CASE WHEN is_pro_only THEN NULL ELSE content END AS content, CASE WHEN is_pro_only THEN NULL ELSE location_hint END AS location_hint, is_pro_only, sort_order, created_at FROM attraction_secrets ORDER BY attraction_id, sort_order, created_at`,
       sql`SELECT id, attraction_id, rec_type, name, description, why_special, price_range, google_maps_url, is_pro_only, sort_order, created_at FROM attraction_recommendations ORDER BY attraction_id, sort_order, created_at`,

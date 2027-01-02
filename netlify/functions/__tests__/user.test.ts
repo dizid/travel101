@@ -196,7 +196,7 @@ describe('user function', () => {
 
   describe('DELETE /api/user', () => {
     it('should delete user and return 204', async () => {
-      setMockQueryResult('DELETE FROM user_profiles', [])
+      setMockQueryResult('DELETE FROM user_profiles', [{ user_id: 'user-123' }])
 
       const req = createMockRequest('DELETE', '/api/user', {
         headers: { 'x-user-id': 'user-123' },
@@ -206,6 +206,32 @@ describe('user function', () => {
 
       expect(response.status).toBe(204)
       expect(response.body).toBeNull()
+      expect(getMockQueryLog().some(q => q.query.includes('UPDATE user_profiles'))).toBe(false)
+    })
+
+    it("keeps today's AI counter and the billing link, and clears personal details (T-1199)", async () => {
+      setMockQueryResult('DELETE FROM user_profiles', [])
+      const req = createMockRequest('DELETE', '/api/user', { headers: { 'x-user-id': 'user-123' } })
+      const response = await userHandler(req, mockContext as never)
+
+      expect(response.status).toBe(204)
+      const [remove, clear] = getMockQueryLog()
+      expect(remove.query).toContain('stripe_customer_id IS NULL')
+      expect(remove.query).toContain('ai_usage')
+      expect(clear.query).toContain("SET prefs = '{}'")
+      expect(clear.query).not.toContain('stripe_')
+      expect(clear.query).not.toContain('is_pro')
+      expect(clear.values).toEqual(['user-123'])
+    })
+  })
+
+  describe('preferences input (T-1199)', () => {
+    it.each(['POST', 'PUT'])('refuses oversized or malformed preferences on %s', async (method) => {
+      for (const prefs of [{ nationality: 'x'.repeat(6000) }, 'text', [1, 2]]) {
+        const req = createMockRequest(method, '/api/user', { headers: { 'x-user-id': 'user-123' }, body: { prefs } })
+        expect((await userHandler(req, mockContext as never)).status).toBe(400)
+      }
+      expect(getMockQueryLog()).toHaveLength(0)
     })
   })
 

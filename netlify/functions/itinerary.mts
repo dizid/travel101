@@ -2,6 +2,8 @@ import type { Context, Config } from '@netlify/functions'
 import Anthropic from '@anthropic-ai/sdk'
 import { getDb } from './lib/db.mts'
 import { requireAuth } from './lib/auth.mts'
+import { shortText, cleanList } from './lib/ai-input.mts'
+import { checkRateLimit } from './lib/rate-limit.mts'
 
 // The page reads camelCase (src/composables/useItinerary.ts: dayNumber, timeSlot, startDate...)
 // but neon() rows are snake_case. Without this the Trip Planner showed 'Day ' with no number,
@@ -39,6 +41,20 @@ class ProRequiredError extends Error {
     this.name = 'ProRequiredError'
   }
 }
+
+// The AI answer could not be used; this text is safe to show
+class GenerationError extends Error {
+  constructor() {
+    super('Failed to generate itinerary')
+    this.name = 'GenerationError'
+  }
+}
+
+// Bounds on an AI trip request (T-1199); the form offers up to 14 days and 12 places plus one
+const MAX_TRIP_DAYS = 30
+const MAX_TRIP_DESTINATIONS = 15
+const MAX_TRIP_CHOICES = 10
+const GENERATIONS_PER_MINUTE = 5
 
 // Custom error for not found resources
 class NotFoundError extends Error {
@@ -397,8 +413,12 @@ export default async (req: Request, context: Context) => {
       return json({ error: error.message }, 404)
     }
 
-    const message = error instanceof Error ? error.message : 'Internal server error'
-    return json({ error: message }, 500)
+    if (error instanceof GenerationError) {
+      return json({ error: error.message }, 500)
+    }
+
+    // Never the raw error: a database message names tables and columns (T-1199)
+    return json({ error: 'Internal server error' }, 500)
   }
 }
 
@@ -407,23 +427,33 @@ async function generateItinerary(
   userId: string,
   request: GenerateItineraryRequest
 ) {
+  // Everything below reaches a paid prompt, so its size must not depend on the caller (T-1199)
+  const duration = Number(request.duration)
+  if (!Number.isInteger(duration) || duration < 1 || duration > MAX_TRIP_DAYS) {
+    return json({ error: `Trip length must be 1 to ${MAX_TRIP_DAYS} days` }, 400)
+  }
+  // Per function instance only (see lib/rate-limit.mts): stops a loop, not a daily limit
+  if (!checkRateLimit(`${userId}:itinerary-generate`, GENERATIONS_PER_MINUTE, 60_000).allowed) {
+    return json({ error: 'Too many requests, please wait a minute' }, 429)
+  }
+
   const anthropic = getAnthropic()
 
   // Get user preferences
   const userResult = await db`SELECT prefs FROM user_profiles WHERE user_id = ${userId}`
-  const userPrefs = userResult.length > 0 ? userResult[0].prefs : {}
+  const userPrefs = (userResult.length > 0 && userResult[0].prefs) || {}
 
   // Merge request with user preferences
-  const interests = request.interests || userPrefs.interests || ['culture', 'food']
-  const travelStyle = request.travelStyle || userPrefs.travelStyle || ['relaxation']
-  const budget = request.budget || userPrefs.budget || 'mid'
-  const groupType = request.groupType || userPrefs.groupType || 'solo'
-  const destinations = request.destinations || ['Bangkok', 'Chiang Mai']
+  const interests = cleanList(request.interests ?? userPrefs.interests, MAX_TRIP_CHOICES, ['culture', 'food'])
+  const travelStyle = cleanList(request.travelStyle ?? userPrefs.travelStyle, MAX_TRIP_CHOICES, ['relaxation'])
+  const budget = shortText(request.budget || userPrefs.budget) || 'mid'
+  const groupType = shortText(request.groupType || userPrefs.groupType) || 'solo'
+  const destinations = cleanList(request.destinations, MAX_TRIP_DESTINATIONS, ['Bangkok', 'Chiang Mai'])
 
   // Enhanced generation options with defaults
-  const budgetMode = request.budgetMode || 'comfort'
-  const travelPace = request.travelPace || 'moderate'
-  const tripFocus = request.tripFocus || []
+  const budgetMode = (['budget', 'comfort', 'luxury'] as const).find(mode => mode === request.budgetMode) ?? 'comfort'
+  const travelPace = (['relaxed', 'moderate', 'packed'] as const).find(pace => pace === request.travelPace) ?? 'moderate'
+  const tripFocus = cleanList(request.tripFocus, MAX_TRIP_CHOICES)
 
   // Budget guidance based on mode
   const budgetGuide = {
@@ -445,7 +475,7 @@ async function generateItinerary(
 ${tripFocus.map((f, i) => `${i + 1}. ${f}`).join('\n')}`
     : ''
 
-  const prompt = `Create a detailed ${request.duration}-day Thailand itinerary.
+  const prompt = `Create a detailed ${duration}-day Thailand itinerary.
 
 TRAVELER PROFILE:
 - Travel style: ${travelStyle.join(', ')}
@@ -514,7 +544,7 @@ Respond ONLY with valid JSON in this exact format:
     itineraryData = JSON.parse(jsonMatch[1] || content.text)
   } catch {
     console.error('Failed to parse AI response:', content.text)
-    throw new Error('Failed to generate itinerary')
+    throw new GenerationError()
   }
 
   // Calculate dates
@@ -528,7 +558,7 @@ Respond ONLY with valid JSON in this exact format:
       ${userId},
       ${itineraryData.name || 'AI Generated Trip'},
       ${startDate.toISOString().split('T')[0]},
-      ${new Date(startDate.getTime() + (request.duration - 1) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]},
+      ${new Date(startDate.getTime() + (duration - 1) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]},
       true,
       ${itineraryData.tips ? itineraryData.tips.join('\n• ') : null}
     )
