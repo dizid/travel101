@@ -10,6 +10,7 @@ import { addDaysYmd, toYmd } from '@/data/festivalDates.ts'
 import AffiliateCard from '@/components/common/AffiliateCard.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import ShareButton from '@/components/ui/ShareButton.vue'
+import FestivalShareCard from '@/components/features/FestivalShareCard.vue'
 import BreadcrumbNav from '@/components/ui/BreadcrumbNav.vue'
 import { useGuides, type Guide } from '@/composables/useGuides'
 import {
@@ -395,8 +396,15 @@ onMounted(() => {
                   </div>
                 </div>
 
+                <!-- Countdown picture to send to travel friends -->
+                <FestivalShareCard
+                  class="mt-6"
+                  :festival="festival"
+                  :emoji="getFestivalEmoji(festival)"
+                />
+
                 <!-- Share Button -->
-                <div class="mt-6 flex justify-center">
+                <div class="mt-4 flex justify-center">
                   <ShareButton
                     :title="festival.name"
                     :description="festival.description || `Discover the ${festival.name} festival in Thailand`"
