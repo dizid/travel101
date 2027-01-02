@@ -104,7 +104,7 @@ interface TextStyle {
 
 /** Writes from top to bottom and starts a new page when the current one is full */
 class PackWriter {
-  readonly doc = new jsPDF({ unit: 'mm', format: [PAGE.width, PAGE.height] })
+  readonly doc = new jsPDF({ unit: 'mm', format: [PAGE.width, PAGE.height], compress: true })
   private y = PAGE.margin
 
   constructor(private readonly renderImages: TextImageRenderer) {}

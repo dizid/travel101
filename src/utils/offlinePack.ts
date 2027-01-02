@@ -39,7 +39,7 @@ export interface OfflinePack {
 // Used when no visa is known for the traveller (no nationality saved)
 const GENERAL_ENTRY_CHECKLIST = [
   'Passport valid for 6 months or more',
-  'Visa or visa exemption checked for your nationality',
+  'Visa or visa exemption for your nationality (check with the Thai embassy)',
   'Return or onward flight within your permitted stay',
   'Address of your first night in Thailand',
   'Proof of funds',
@@ -49,8 +49,8 @@ const TDAC_STEP = 'TDAC (arrival card) submitted within 72 hours before arrival:
 
 const STAY_NOTES = [
   'Save the TDAC QR code as a screenshot, and keep photos of your passport and entry stamp.',
-  'The date in your entry stamp is the last day you may stay. Check it before you leave the desk.',
-  'Staying more than 90 days in a row? Report to immigration (form TM.47) from 15 days before to 7 days after day 90.',
+  'The date in your entry stamp is the last day you may stay. Check it before you leave the immigration desk.',
+  'Staying more than 90 days in a row? Report to immigration (form TM.47) from 15 days before to 7 days after the 90th day.',
 ]
 
 // Phrase ids from src/data/phrases.ts

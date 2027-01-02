@@ -35,8 +35,8 @@ const sample = { nationality: 'NL', packing: SAMPLE_PACKING }
       <header>
         <h1 class="font-display text-3xl font-bold text-gray-900">Thailand Trip Pass</h1>
         <p class="mt-2 text-gray-700">
-          All Pro tools for one trip: the AI itinerary planner, AI packing lists, AI without daily limits
-          and your whole trip in one offline PDF. You pay once.
+          All Pro tools for one trip: the AI itinerary planner, AI packing lists, AI chat with no daily limit
+          and an offline PDF of your whole trip. You pay once.
         </p>
       </header>
 

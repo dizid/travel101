@@ -36,7 +36,7 @@ const selected = computed(() => PASS_OFFERS.find(offer => offer.id === selectedI
               <span class="font-semibold text-gray-900">{{ offer.name }}</span>
               <span class="whitespace-nowrap text-gray-900">
                 <span class="text-xl font-bold">{{ offer.price }}</span>
-                <span class="text-sm text-gray-600"> {{ offer.period }}</span>
+                <span class="ml-1 text-sm text-gray-600">{{ offer.period }}</span>
               </span>
             </span>
             <span class="block text-sm text-gray-600">{{ offer.audience }}</span>

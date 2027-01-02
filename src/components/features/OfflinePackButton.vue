@@ -58,7 +58,7 @@ async function download() {
       Save it on your phone before you fly, or print it.
     </p>
     <p v-if="!sample" class="mt-1 text-sm text-gray-600">
-      No packing list yet? <RouterLink to="/packing" class="underline">Make one first</RouterLink> and it is included.
+      No packing list yet? <RouterLink to="/packing" class="underline">Make one first</RouterLink> to have it in the PDF.
     </p>
     <button
       type="button"
@@ -71,7 +71,7 @@ async function download() {
       {{ creating ? 'Making your PDF...' : 'Download Offline Trip Pack (PDF)' }}
     </button>
     <p v-if="failed" role="alert" class="mt-2 text-sm text-red-700">
-      The PDF could not be made. Check your connection and try again.
+      The PDF could not be created. Check your connection and try again.
     </p>
   </div>
 </template>

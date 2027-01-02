@@ -61,11 +61,16 @@ describe('PDF text', () => {
   })
 })
 
+// The saved file is compressed, so read the page contents before that step
+function pdfContent(doc: ReturnType<typeof createOfflinePackPdf>): string {
+  return (doc.internal as unknown as { pages: string[][] }).pages.flat().join('\n')
+}
+
 describe('createOfflinePackPdf', () => {
   it('contains every part, and draws all Thai text as images', () => {
     const renderImages = vi.fn(() => [{ data: PIXEL, width: 20, height: 7 }])
     const pack = dutchPack()
-    const output = createOfflinePackPdf(pack, renderImages).output()
+    const output = pdfContent(createOfflinePackPdf(pack, renderImages))
     for (const part of ['Emergency card', '1155', 'Visa and arrival checklist', 'Your plan', 'Doi Suthep temple', 'Packing list', 'Power bank', 'Thai phrases', 'chuay duay!']) {
       expect(output).toContain(part)
     }
@@ -74,7 +79,7 @@ describe('createOfflinePackPdf', () => {
   })
 
   it('leaves the packing page out when there is no list', () => {
-    const output = createOfflinePackPdf(dutchPack([]), () => []).output()
+    const output = pdfContent(createOfflinePackPdf(dutchPack([]), () => []))
     expect(output).not.toContain('Packing list')
   })
 
