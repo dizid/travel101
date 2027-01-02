@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@stores/userStore'
-import { useSubscription } from '@composables/useSubscription'
 import TripPassOffer from '@/components/features/TripPassOffer.vue'
-import { TRIP_PASS_PREVIEW } from '@/data/tripPass'
 
 defineProps<{
   featureName: string
@@ -11,11 +9,11 @@ defineProps<{
 
 const router = useRouter()
 const userStore = useUserStore()
-const { startCheckout, loading } = useSubscription()
 
 const proFeatures = [
   'AI Itinerary Planner — multi-day plans, ICS & PDF export',
   'AI Packing Lists — weather + activity-aware',
+  'Offline Trip Pack — your whole trip in one PDF',
   'Unlimited AI usage — no daily limits',
   'Smart Match favorites',
   // T-0910: "Onward Tickets — 2 free bookings/month" removed while onward booking is paused
@@ -38,7 +36,7 @@ const proFeatures = [
         <div class="text-5xl mb-4">🔒</div>
         <h2 class="text-2xl font-bold mb-2">Pro Feature</h2>
         <p class="text-white/80 text-sm">
-          {{ featureName }} is available with a Pro subscription.
+          {{ featureName }} is available with a Trip Pass or Pro monthly.
         </p>
       </div>
 
@@ -62,23 +60,8 @@ const proFeatures = [
           </li>
         </ul>
 
-        <!-- Preview build only: one-off Trip Pass first, monthly Pro second (T-1230) -->
-        <TripPassOffer v-if="TRIP_PASS_PREVIEW" group-name="pro-gate-offer" class="mb-6" />
-
-        <template v-else>
-        <!-- CTA button -->
-        <button
-          @click="startCheckout"
-          :disabled="loading"
-          class="w-full py-4 bg-gradient-to-r from-primary-500 to-accent-500 text-white font-bold rounded-2xl hover:shadow-lg hover:scale-[1.02] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100"
-        >
-          {{ loading ? 'Loading...' : 'Start 7-Day Free Trial' }}
-        </button>
-
-        <p class="text-gray-400 text-xs mt-3 mb-6">
-          $10/month after trial &bull; Cancel anytime
-        </p>
-        </template>
+        <!-- One-off Trip Pass first, monthly Pro second (T-1230) -->
+        <TripPassOffer group-name="pro-gate-offer" class="mb-6" />
 
         <!-- Go back link -->
         <button

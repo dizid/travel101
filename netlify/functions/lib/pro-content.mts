@@ -1,12 +1,12 @@
 import type { getDb } from './db.mts'
 import { optionalAuth } from './auth.mts'
+import { hasProAccess } from './pro-access.mts'
 
 /** True only for a verified signed-in caller whose profile is Pro. */
 export async function callerIsPro(req: Request, db: ReturnType<typeof getDb>): Promise<boolean> {
   const userId = await optionalAuth(req)
   if (!userId) return false
-  const rows = await db`SELECT is_pro FROM user_profiles WHERE user_id = ${userId}`
-  return rows.length > 0 && rows[0].is_pro === true
+  return hasProAccess(db, userId)
 }
 
 /**

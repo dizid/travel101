@@ -1,5 +1,6 @@
 import type { Context, Config } from '@netlify/functions'
 import { getDb } from './lib/db.mts'
+import { hasProAccess } from './lib/pro-access.mts'
 import { requireAuth } from './lib/auth.mts'
 
 const json = (data: unknown, status = 200) =>
@@ -9,8 +10,7 @@ const json = (data: unknown, status = 200) =>
   })
 
 async function requirePro(db: ReturnType<typeof getDb>, userId: string) {
-  const result = await db`SELECT is_pro FROM user_profiles WHERE user_id = ${userId}`
-  if (result.length === 0 || !result[0].is_pro) {
+  if (!(await hasProAccess(db, userId))) {
     throw new Error('Pro subscription required')
   }
 }

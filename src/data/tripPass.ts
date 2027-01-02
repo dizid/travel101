@@ -1,45 +1,35 @@
 /**
- * Thailand Trip Pass: PREVIEW ONLY (T-1230, inventor-06-happyroam-one-off-trip-pass-and-offline-pack.md).
- *
- * Everything here is off unless the site is built with VITE_TRIP_PASS_PREVIEW=true. The live
- * build (GitHub Action) doesn't set it, so visitors never see the offer, the preview page is a
- * 404 and the normal Pro checkout is unchanged.
- *
- * needs Marc: the price, the offer itself and the offline pack as a paid feature. There is no
- * Stripe product, price or checkout for the pass; buying is switched off in a preview build.
+ * The two ways to buy Pro (T-1230, T-1540). The prices shown here must match the Stripe
+ * prices behind STRIPE_TRIP_PASS_PRICE_ID and STRIPE_PRO_PRICE_ID: Stripe charges those.
  */
-export const TRIP_PASS_PREVIEW = import.meta.env.VITE_TRIP_PASS_PREVIEW === 'true'
-
-export const TRIP_PASS_PREVIEW_PATH = '/preview/trip-pass'
-
-export interface PassOffer {
+export interface ProOffer {
   id: 'trip-pass' | 'pro-monthly'
   name: string
   price: string
   period: string
   terms: string
   audience: string
-  needsMarc: boolean // new price or paid offer that Marc has not approved yet
+  button: string
 }
 
 // The first offer is the one selected when the upgrade window opens
-export const PASS_OFFERS: PassOffer[] = [
+export const PRO_OFFERS: ProOffer[] = [
   {
     id: 'trip-pass',
     name: 'Thailand Trip Pass',
-    price: '$12.90', // needs Marc: suggested price (the proposal also names $9.90)
+    price: '$12.90',
     period: 'once',
     terms: 'Pay once for 90 days of Pro. No subscription, no auto-renewal.',
     audience: 'For holidays and trips of up to 90 days',
-    needsMarc: true,
+    button: 'Get the Trip Pass',
   },
   {
     id: 'pro-monthly',
     name: 'Pro monthly',
-    price: '$10', // today's live price, unchanged
+    price: '$10',
     period: 'per month',
-    terms: '7-day free trial, then $10 per month. Cancel anytime.',
+    terms: '7-day free trial for new members, then $10 per month. Cancel anytime.',
     audience: 'For expats, digital nomads and long stays',
-    needsMarc: false,
+    button: 'Start with Pro monthly',
   },
 ]

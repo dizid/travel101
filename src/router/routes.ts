@@ -1,18 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
-import { TRIP_PASS_PREVIEW, TRIP_PASS_PREVIEW_PATH } from '@/data/tripPass'
-
-// Only in a build with VITE_TRIP_PASS_PREVIEW=true; on the live site this path is a 404 (T-1230)
-const previewRoutes: RouteRecordRaw[] = TRIP_PASS_PREVIEW
-  ? [{
-      path: TRIP_PASS_PREVIEW_PATH,
-      name: 'trip-pass-preview',
-      component: () => import('@views/TripPassPreviewView.vue'),
-      meta: { title: 'Thailand Trip Pass (preview)' },
-    }]
-  : []
 
 const routes: RouteRecordRaw[] = [
-  ...previewRoutes,
   {
     path: '/',
     name: 'home',

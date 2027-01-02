@@ -1,6 +1,7 @@
 import type { Context, Config } from '@netlify/functions'
 import Anthropic from '@anthropic-ai/sdk'
 import { getDb } from './lib/db.mts'
+import { hasProAccess } from './lib/pro-access.mts'
 import { requireAuth } from './lib/auth.mts'
 import { shortText, cleanList } from './lib/ai-input.mts'
 import { checkRateLimit } from './lib/rate-limit.mts'
@@ -65,8 +66,7 @@ class NotFoundError extends Error {
 }
 
 async function requirePro(db: ReturnType<typeof getDb>, userId: string) {
-  const result = await db`SELECT is_pro FROM user_profiles WHERE user_id = ${userId}`
-  if (result.length === 0 || !result[0].is_pro) {
+  if (!(await hasProAccess(db, userId))) {
     throw new ProRequiredError()
   }
 }

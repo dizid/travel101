@@ -30,7 +30,7 @@ describe('usage function', () => {
     })
 
     it('should return usage data for authenticated users', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: false }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: false }])
       setMockQueryResult('SELECT feature_type, usage_count', [
         { feature_type: 'general_chat', usage_count: 1 },
       ])
@@ -46,7 +46,7 @@ describe('usage function', () => {
     })
 
     it('should return unlimited for Pro users', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: true }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: true }])
 
       const req = createMockRequest('GET', '/api/usage', {
         headers: { 'x-user-id': 'user-pro' },

@@ -1,80 +1,63 @@
-// T-1230: the Trip Pass preview (build with VITE_TRIP_PASS_PREVIEW=true) marks every new price,
-// selects the one-off pass first and can't start a payment.
-import { describe, it, expect, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { mockFetch, mockLocation } from '@/test/setup'
+// The two ways to buy Pro: one-off Trip Pass first, monthly second, each to its own checkout.
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createErrorResponse, createMockResponse, mockFetch, mockLocation } from '@/test/setup'
 import { useUserStore } from '@/stores/userStore'
-import { PASS_OFFERS } from '@/data/tripPass'
-
-vi.mock('@/data/tripPass', async importOriginal => ({
-  ...(await importOriginal<typeof import('@/data/tripPass')>()),
-  TRIP_PASS_PREVIEW: true,
-}))
-
 import TripPassOffer from './TripPassOffer.vue'
 import UpgradeModal from '@/components/ui/UpgradeModal.vue'
 import ProGate from '@/components/ui/ProGate.vue'
-import TripPassPreviewView from '@/views/TripPassPreviewView.vue'
-import { useSubscription } from '@/composables/useSubscription'
 
-vi.mock('@unhead/vue', () => ({ useHead: vi.fn() }))
 vi.mock('vue-router', () => ({ useRouter: () => ({ back: vi.fn() }) }))
 
-const global = { stubs: { BodyTeleport: { template: '<div><slot /></div>' }, RouterLink: { template: '<a><slot /></a>' } } }
+const global = { stubs: { BodyTeleport: { template: '<div><slot /></div>' } } }
+const mountOffer = () => mount(TripPassOffer, { props: { groupName: 'test' } })
+const sentAction = () => JSON.parse(mockFetch.mock.calls[0][1].body).action
 
-describe('Trip Pass preview', () => {
-  it('selects the one-off pass first, with "No subscription", and monthly Pro second', () => {
-    const wrapper = mount(TripPassOffer, { props: { groupName: 'test' } })
+describe('Trip Pass offer', () => {
+  beforeEach(() => useUserStore().setAuthUser('user-123'))
+
+  it('selects the one-off pass first, with its price and "No subscription", and monthly Pro second', () => {
+    const wrapper = mountOffer()
     const radios = wrapper.findAll<HTMLInputElement>('input[type="radio"]')
     expect(radios.map(radio => radio.element.value)).toEqual(['trip-pass', 'pro-monthly'])
     expect(radios[0].element.checked).toBe(true)
+    expect(wrapper.text()).toContain('$12.90')
     expect(wrapper.text()).toContain('No subscription, no auto-renewal')
+    expect(wrapper.text()).not.toMatch(/needs Marc|preview|9\.90/i)
   })
 
-  it('marks every offer except the existing monthly plan with "needs Marc"', () => {
-    expect(PASS_OFFERS.filter(offer => !offer.needsMarc).map(offer => offer.id)).toEqual(['pro-monthly'])
-    const labels = mount(TripPassOffer, { props: { groupName: 'test' } }).findAll('label')
-    PASS_OFFERS.forEach((offer, index) => {
-      expect(labels[index].text()).toContain(offer.price)
-      expect(labels[index].find('[data-testid="needs-marc"]').exists()).toBe(offer.needsMarc)
-    })
+  it('buys the pass by default', async () => {
+    mockFetch.mockResolvedValueOnce(createMockResponse({ url: 'https://checkout.stripe.com/pay/pass' }))
+    await mountOffer().get('[data-testid="pro-checkout"]').trigger('click')
+    await flushPromises()
+    expect(sentAction()).toBe('create-trip-pass-checkout')
+    expect(mockLocation.href).toBe('https://checkout.stripe.com/pay/pass')
   })
 
-  it('keeps the buy button disabled for both offers', async () => {
-    const wrapper = mount(TripPassOffer, { props: { groupName: 'test' } })
-    const button = wrapper.get<HTMLButtonElement>('[data-testid="trip-pass-checkout"]')
-    expect(button.element.disabled).toBe(true)
+  it('buys monthly Pro when that is chosen', async () => {
+    mockFetch.mockResolvedValueOnce(createMockResponse({ url: 'https://checkout.stripe.com/pay/month' }))
+    const wrapper = mountOffer()
     await wrapper.findAll('input')[1].setValue()
-    expect(button.text()).toContain('Pro monthly')
-    expect(button.element.disabled).toBe(true)
+    await wrapper.get('[data-testid="pro-checkout"]').trigger('click')
+    await flushPromises()
+    expect(sentAction()).toBe('create-checkout')
+  })
+
+  it('says so when the checkout cannot start', async () => {
+    mockFetch.mockResolvedValueOnce(createErrorResponse('The Trip Pass is not on sale right now. You have not been charged.', 503))
+    const wrapper = mountOffer()
+    await wrapper.get('[data-testid="pro-checkout"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('You have not been charged')
   })
 
   it.each([
     ['upgrade window', () => mount(UpgradeModal, { props: { isOpen: true }, global })],
     ['Pro page gate', () => mount(ProGate, { props: { featureName: 'Test' }, global })],
-  ])('shows the offer in the %s, without the live trial button', (_name, mountIt) => {
+  ])('shows both offers in the %s', (_name, mountIt) => {
     const wrapper = mountIt()
-    expect(wrapper.find('[data-testid="trip-pass-checkout"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('needs Marc')
-    expect(wrapper.text()).not.toMatch(/Start (7-Day )?Free Trial/)
-  })
-
-  it('renders the preview page with the offer, the offline pack and their markers', () => {
-    const wrapper = mount(TripPassPreviewView, { global })
-    expect(wrapper.get('h1').text()).toBe('Thailand Trip Pass')
-    expect(wrapper.text()).toContain('Download Offline Trip Pack (PDF)')
-    expect(wrapper.findAll('[data-testid="needs-marc"]').map(badge => badge.text())).toEqual([
-      'needs Marc: new offer and price',
-      'needs Marc: new paid feature',
-    ])
-  })
-
-  it('never calls the payment API, also for a signed-in user', async () => {
-    useUserStore().setAuthenticated(true)
-    const { startCheckout, openPortal } = useSubscription()
-    await startCheckout()
-    await openPortal()
-    expect(mockFetch).not.toHaveBeenCalled()
-    expect(mockLocation.href).toBe('')
+    expect(wrapper.text()).toContain('Thailand Trip Pass')
+    expect(wrapper.text()).toContain('Pro monthly')
+    expect(wrapper.find('[data-testid="pro-checkout"]').exists()).toBe(true)
   })
 })

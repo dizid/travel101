@@ -3,6 +3,8 @@ import Stripe from 'stripe'
 import { getDb } from './lib/db.mts'
 import { requireAuth } from './lib/auth.mts'
 import { getBaseUrl } from './lib/site.mts'
+import { activeTripPassEnd, rowHasPro } from './lib/pro-access.mts'
+import { TRIP_PASS_PRODUCT } from './lib/trip-pass.mts'
 
 function getStripe() {
   const secretKey = Netlify.env.get('STRIPE_SECRET_KEY')
@@ -29,7 +31,9 @@ export default async (req: Request, context: Context) => {
         const body = await req.json()
         const { action, email } = body
 
-        if (action === 'create-checkout') {
+        // Two ways to buy Pro: the monthly plan, or the one-off 90-day Trip Pass (T-1540)
+        if (action === 'create-checkout' || action === 'create-trip-pass-checkout') {
+          const isTripPass = action === 'create-trip-pass-checkout'
           // Get or create user profile
           let userResult = await db`
             SELECT * FROM user_profiles WHERE user_id = ${userId}
@@ -48,7 +52,8 @@ export default async (req: Request, context: Context) => {
 
           // Already Pro: never open a second subscription (a new 7-day trial, then billed twice).
           // Happens when a Pro user signs in through a 'Start Free Trial' / 'Upgrade' link.
-          if (user.is_pro) {
+          // The same goes for a running Trip Pass: nobody should pay for days they already have.
+          if (rowHasPro(user)) {
             return new Response(JSON.stringify({ error: 'You already have HappyRoam Pro', alreadyPro: true }), {
               status: 409,
               headers: { 'Content-Type': 'application/json' },
@@ -69,8 +74,14 @@ export default async (req: Request, context: Context) => {
             `
           }
 
-          const priceId = Netlify.env.get('STRIPE_PRO_PRICE_ID')
+          const priceId = Netlify.env.get(isTripPass ? 'STRIPE_TRIP_PASS_PRICE_ID' : 'STRIPE_PRO_PRICE_ID')
           if (!priceId) {
+            if (isTripPass) {
+              return new Response(JSON.stringify({ error: 'The Trip Pass is not on sale right now. You have not been charged.' }), {
+                status: 503,
+                headers: { 'Content-Type': 'application/json' },
+              })
+            }
             return new Response(JSON.stringify({ error: 'Price not configured' }), {
               status: 500,
               headers: { 'Content-Type': 'application/json' },
@@ -114,6 +125,23 @@ export default async (req: Request, context: Context) => {
                 headers: { 'Content-Type': 'application/json' },
               })
             }
+          }
+
+          if (isTripPass) {
+            const passSession = await stripe.checkout.sessions.create({
+              customer: customerId,
+              mode: 'payment',
+              // Cards only (Apple Pay and Google Pay included): paid at once, so Pro can start at once
+              payment_method_types: ['card'],
+              line_items: [{ price: priceId, quantity: 1 }],
+              success_url: `${baseUrl}/dashboard?upgrade=trip-pass-success`,
+              cancel_url: `${baseUrl}/dashboard?upgrade=canceled`,
+              // The webhook gives the 90 days from this metadata
+              metadata: { user_id: userId, product: TRIP_PASS_PRODUCT },
+            })
+            return new Response(JSON.stringify({ url: passSession.url }), {
+              headers: { 'Content-Type': 'application/json' },
+            })
           }
 
           // The 7-day trial is for first-time members only (T-0572): every checkout used to
@@ -178,7 +206,7 @@ export default async (req: Request, context: Context) => {
 
       case 'GET': {
         const userResult = await db`
-          SELECT is_pro, stripe_subscription_id FROM user_profiles WHERE user_id = ${userId}
+          SELECT is_pro, trip_pass_until, stripe_subscription_id FROM user_profiles WHERE user_id = ${userId}
         `
         if (userResult.length === 0) {
           return new Response(JSON.stringify({ error: 'User not found' }), {
@@ -205,7 +233,8 @@ export default async (req: Request, context: Context) => {
 
         return new Response(
           JSON.stringify({
-            isPro: user.is_pro,
+            isPro: rowHasPro(user),
+            tripPassUntil: activeTripPassEnd(user)?.toISOString() ?? null,
             subscription,
           }),
           {

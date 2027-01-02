@@ -58,7 +58,7 @@ export function useAuth() {
     if (!userStore.authUserId) return
 
     try {
-      const row = await post<{ is_pro?: boolean }>('/user', {
+      const row = await post<{ is_pro?: boolean; trip_pass_until?: string | null }>('/user', {
         email: userStore.profile.email,
         prefs: userStore.profile.prefs,
       })
@@ -67,6 +67,8 @@ export function useAuth() {
       // 'Upgrade' did nothing (checkout refuses a second subscription). Only switches Pro
       // on, so a late Stripe webhook right after checkout can't hide Pro again.
       if (row?.is_pro) userStore.setPro(true)
+      // A Trip Pass that has ended: this browser still remembers Pro, so switch it off
+      else if (row?.trip_pass_until) userStore.setPro(false)
     } catch (error) {
       console.error('Failed to sync profile:', error)
     }

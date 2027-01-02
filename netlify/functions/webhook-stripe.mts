@@ -1,6 +1,7 @@
 import type { Context, Config } from '@netlify/functions'
 import Stripe from 'stripe'
 import { getDb } from './lib/db.mts'
+import { grantTripPass, isPaidTripPass } from './lib/trip-pass.mts'
 import { methodNotAllowed, serverError, badRequest, rawJsonResponse } from './lib/responses.mts'
 
 // Signing secrets, tried in this order. One Stripe endpoint per URL, each with
@@ -72,6 +73,14 @@ export default async (req: Request, context: Context) => {
     switch (event.type) {
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session
+
+        // One-off Trip Pass: its own 90 days, separate from any subscription (T-1540)
+        if (isPaidTripPass(session)) {
+          const outcome = await grantTripPass(db, session)
+          console.log(`Trip Pass ${outcome} for checkout ${session.id}`)
+          break
+        }
+
         const userId = session.metadata?.user_id
         const subscriptionId = session.subscription as string
         const customerId = session.customer as string

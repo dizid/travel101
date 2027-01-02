@@ -2,10 +2,10 @@ import { ref, computed } from 'vue'
 import { useApi } from './useApi'
 import { useUserStore } from '@/stores/userStore'
 import { signIn } from './useAuth'
-import { TRIP_PASS_PREVIEW } from '@/data/tripPass'
 
 interface SubscriptionStatus {
   isPro: boolean
+  tripPassUntil: string | null // end of a running one-off Trip Pass
   subscription: {
     status: string
     currentPeriodEnd: string
@@ -27,27 +27,27 @@ export function useSubscription() {
     return status
   }
 
-  async function startCheckout() {
-    if (TRIP_PASS_PREVIEW) return null // preview build: nothing can be bought (T-1230)
-
-    // Require authentication for subscription checkout
+  // afterSignIn: the dashboard picks the purchase up again when someone had to sign in first
+  async function checkout(action: 'create-checkout' | 'create-trip-pass-checkout', afterSignIn: string) {
+    // Require authentication for every checkout
     if (!userStore.isAuthenticated) {
-      signIn('/dashboard?upgrade=true')
+      signIn(afterSignIn)
       return null
     }
 
-    const result = await post<{ url: string }>('/subscription', {
-      action: 'create-checkout',
-    })
+    const result = await post<{ url: string }>('/subscription', { action })
     if (result?.url) {
       window.location.href = result.url
     }
     return result
   }
 
-  async function openPortal() {
-    if (TRIP_PASS_PREVIEW) return null // preview build: no live billing page (T-1230)
+  /** The monthly plan */
+  const startCheckout = () => checkout('create-checkout', '/dashboard?upgrade=true')
+  /** The one-off 90-day Trip Pass */
+  const startTripPassCheckout = () => checkout('create-trip-pass-checkout', '/dashboard?upgrade=trip-pass')
 
+  async function openPortal() {
     // Require authentication for billing portal
     if (!userStore.isAuthenticated) {
       signIn('/dashboard')
@@ -70,14 +70,21 @@ export function useSubscription() {
     return end ? new Date(end).toLocaleDateString() : null
   })
 
+  const tripPassEndDate = computed(() => {
+    const end = subscriptionStatus.value?.tripPassUntil
+    return end ? new Date(end).toLocaleDateString(undefined, { dateStyle: 'long' }) : null
+  })
+
   return {
     loading,
     error,
     subscriptionStatus,
     isPro,
     nextBillingDate,
+    tripPassEndDate,
     fetchStatus,
     startCheckout,
+    startTripPassCheckout,
     openPortal,
   }
 }

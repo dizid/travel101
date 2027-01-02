@@ -1,4 +1,4 @@
-// Example trip for the Trip Pass preview page. Not real bookings; costs are rough examples.
+// Example trip for the Offline Trip Pack tests
 import type { PackingGroup, PackTrip } from '@/utils/offlinePack'
 import type { ItineraryActivity } from '@/composables/useItinerary'
 

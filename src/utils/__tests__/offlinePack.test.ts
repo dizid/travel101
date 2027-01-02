@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { buildOfflinePack, loadPackingForPack, savePackingForPack } from '../offlinePack'
 import { createOfflinePackPdf, isPdfSafe, toPdfText } from '../offlinePackPdf'
-import { SAMPLE_PACKING, SAMPLE_TRIP } from '@/data/tripPassSample'
+import { SAMPLE_PACKING, SAMPLE_TRIP } from './tripPassSample'
 import { useCountryStore } from '@/stores/countryStore'
 import { localStorageMock } from '@/test/setup'
 
