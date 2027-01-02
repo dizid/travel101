@@ -11,6 +11,7 @@ import {
   LinkOutlined,
 } from '@ant-design/icons-vue'
 import BreadcrumbNav from '@components/ui/BreadcrumbNav.vue'
+import TripEssentials from '@/components/common/TripEssentials.vue'
 import { useBreadcrumbs, useRouteSeo } from '@/composables/useSeo'
 
 const userStore = useUserStore()
@@ -301,6 +302,8 @@ const commonMistakes = [
           Opens in a new tab • Official Thai Immigration website
         </p>
       </div>
+
+      <TripEssentials class="mt-8" />
 
       <!-- Last updated -->
       <p class="text-xs text-gray-400 mt-8 text-center">TDAC guide last updated: March 2026</p>

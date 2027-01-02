@@ -8,6 +8,7 @@ import {
   UnorderedListOutlined,
 } from '@ant-design/icons-vue'
 import BreadcrumbNav from '@/components/ui/BreadcrumbNav.vue'
+import TripEssentials from '@/components/common/TripEssentials.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import NewsletterSignup from '@/components/ui/NewsletterSignup.vue'
 import { useGuides, type Guide } from '@/composables/useGuides'
@@ -252,6 +253,8 @@ watch(slug, () => loadGuide())
                 #{{ tag }}
               </span>
             </div>
+
+            <TripEssentials class="mt-10" />
 
             <!-- Related Guides -->
             <div v-if="relatedGuides.length" class="mt-10">

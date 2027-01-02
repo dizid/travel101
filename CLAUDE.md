@@ -327,6 +327,7 @@ VITE_KLOOK_AFFILIATE_ID           # Klook tours/activities
 VITE_AGODA_AFFILIATE_ID           # Agoda hotel bookings
 VITE_12GO_AFFILIATE_ID            # 12go transport bookings
 VITE_GETYOURGUIDE_AFFILIATE_ID    # GetYourGuide tours
+VITE_SAILY_AFFILIATE_URL          # Saily eSIM: the full Nord tracking link
 VITE_SAFETYWING_AFFILIATE_ID      # SafetyWing travel insurance
 
 # System

@@ -47,6 +47,12 @@ const partnerConfig: Record<AffiliatePartner, { label: string; icon: string; col
     color: 'bg-sky-500 text-white',
     hoverColor: 'hover:bg-sky-600'
   },
+  saily: {
+    label: 'Get an eSIM',
+    icon: '📶',
+    color: 'bg-violet-600 text-white',
+    hoverColor: 'hover:bg-violet-700'
+  },
   nordvpn: {
     label: 'Get VPN',
     icon: '🔐',
