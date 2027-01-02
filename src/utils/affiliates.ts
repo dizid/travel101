@@ -9,7 +9,7 @@
  * - NordVPN: https://nordvpn.com/affiliate (VPN for travelers)
  */
 
-export type AffiliatePartner = 'klook' | 'agoda' | '12go' | 'getyourguide' | 'viator' | 'safetywing' | 'nordvpn'
+export type AffiliatePartner = 'klook' | 'agoda' | '12go' | 'getyourguide' | 'viator' | 'safetywing' | 'nordvpn' | 'saily'
 
 interface AffiliateConfig {
   baseUrl: string
@@ -26,6 +26,15 @@ function withCountry(query: string): string {
 }
 
 const affiliateConfigs: Record<AffiliatePartner, AffiliateConfig> = {
+  saily: {
+    baseUrl: 'https://saily.com',
+    // Saily (eSIM) is a Nord Security product. Nord hands out a complete tracking link per
+    // product, so VITE_SAILY_AFFILIATE_URL holds that whole link. Until it is set the button
+    // goes to Saily without tracking (and earns nothing).
+    buildUrl: (_destination, _attractionName, trackingUrl) => {
+      return trackingUrl?.startsWith('https://') ? trackingUrl : 'https://saily.com/esim-thailand/'
+    },
+  },
   klook: {
     baseUrl: 'https://www.klook.com',
     buildUrl: (destination, attractionName, affiliateId) => {
@@ -129,7 +138,9 @@ export function generateAffiliateUrl(
   attractionName?: string
 ): string {
   // Get affiliate ID from environment (if available)
-  const envKey = `VITE_${partner.toUpperCase()}_AFFILIATE_ID`
+  // Saily uses a full tracking link instead of an ID (see its config above)
+  const suffix = partner === 'saily' ? 'AFFILIATE_URL' : 'AFFILIATE_ID'
+  const envKey = `VITE_${partner.toUpperCase()}_${suffix}`
   const affiliateId = typeof import.meta !== 'undefined'
     ? (import.meta.env?.[envKey] as string | undefined)
     : undefined
@@ -153,6 +164,7 @@ export function generateAllAffiliateLinks(
     viator: generateAffiliateUrl('viator', destination, attractionName),
     safetywing: generateAffiliateUrl('safetywing', destination),
     nordvpn: generateAffiliateUrl('nordvpn', destination),
+    saily: generateAffiliateUrl('saily', destination),
   }
 }
 

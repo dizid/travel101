@@ -14,6 +14,7 @@ import {
 describe('affiliates', () => {
   beforeEach(() => {
     // Clear all affiliate env vars
+    delete import.meta.env.VITE_SAILY_AFFILIATE_URL
     delete import.meta.env.VITE_KLOOK_AFFILIATE_ID
     delete import.meta.env.VITE_AGODA_AFFILIATE_ID
     delete import.meta.env.VITE_12GO_AFFILIATE_ID
@@ -26,6 +27,15 @@ describe('affiliates', () => {
   // --- generateAffiliateUrl ---
 
   describe('generateAffiliateUrl', () => {
+    it('uses the Saily tracking link only when it is a full https link', () => {
+      const plain = 'https://saily.com/esim-thailand/'
+      expect(generateAffiliateUrl('saily', 'Thailand')).toBe(plain)
+      import.meta.env.VITE_SAILY_AFFILIATE_URL = '139291'
+      expect(generateAffiliateUrl('saily', 'Thailand')).toBe(plain)
+      import.meta.env.VITE_SAILY_AFFILIATE_URL = 'https://go.saily.site/aff_c?offer_id=1&aff_id=2'
+      expect(generateAffiliateUrl('saily', 'Thailand')).toBe('https://go.saily.site/aff_c?offer_id=1&aff_id=2')
+    })
+
     describe('without affiliate IDs', () => {
       it('generates Klook search URL', () => {
         const url = generateAffiliateUrl('klook', 'Bangkok', 'Grand Palace')
