@@ -90,6 +90,7 @@ const capabilities: Capability[] = [
     route: '/smart-match',
     iconBg: 'bg-violet-50',
     iconText: 'text-violet-600',
+    pro: true,
   },
   {
     icon: '🎒',
@@ -107,6 +108,7 @@ const capabilities: Capability[] = [
     route: '/cost-calculator',
     iconBg: 'bg-rose-50',
     iconText: 'text-rose-600',
+    pro: true,
   },
   {
     icon: '🏥',
@@ -115,27 +117,29 @@ const capabilities: Capability[] = [
     route: '/medical',
     iconBg: 'bg-slate-50',
     iconText: 'text-slate-600',
+    pro: true,
   },
 ]
 
+// T-1264: keep both lists in step with the real Pro gates (v-if="!isPro" / ProGate in the views)
 const freeFeatures = [
   '400+ Places, 50+ Festivals, 8 UNESCO sites, 30+ Guides',
-  'Visa Wizard, TDAC, 90-Day rules, Visa Countdown',
-  'Smart Match — view your matches',
-  'AI Chat & tools — 1 use/day per feature',
+  'Visa Wizard, TDAC guide, Visa Countdown with your 90-day date',
+  'Smart Match — preview your top 3 matches',
+  'AI chat and place questions — 1 free use a day each',
   // T-0910: "Onward Ticket — $12 per booking" removed while onward booking is paused
-  'Cost of living and safety basics',
-  '211-phrase Phrasebook, medical basics, Emergency contacts',
+  '211-phrase Phrasebook and Emergency contacts',
 ]
 
 const proFeatures = [
   'AI Itinerary Planner — multi-day plans, ICS & PDF export',
   'AI Packing Lists — weather + activity-aware',
   'Unlimited AI usage — no daily limits',
-  'Smart Match favorites — save your top destinations',
+  'Smart Match — all matches and favorites',
   // T-0910: "Onward Tickets — 2 free bookings / month" removed while onward booking is paused
   'Travel Alerts dashboard — visa, weather, safety',
-  'Cost Calculator — detailed breakdowns',
+  'Cost Calculator — monthly budget breakdowns',
+  'Safety, medical, 90-day reporting and setup guides',
 ]
 </script>
 
