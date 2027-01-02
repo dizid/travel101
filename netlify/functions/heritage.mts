@@ -1,5 +1,6 @@
 import type { Context, Config } from '@netlify/functions'
 import { getDb } from './lib/db.mts'
+import { callerIsPro, redactProOnly } from './lib/pro-content.mts'
 
 // Database row types
 interface HeritageAttraction {
@@ -138,7 +139,7 @@ export default async (req: Request, context: Context) => {
     }
 
     // GET /api/heritage/:slug - Single heritage site detail
-    return await handleDetail(db, pathParts[0])
+    return await handleDetail(req, db, pathParts[0])
   } catch (error) {
     console.error('Heritage function error:', error)
     return json({ error: 'Internal server error' }, 500)
@@ -302,7 +303,7 @@ async function handleList(db: ReturnType<typeof getDb>, url: URL) {
   })
 }
 
-async function handleDetail(db: ReturnType<typeof getDb>, slug: string) {
+async function handleDetail(req: Request, db: ReturnType<typeof getDb>, slug: string) {
   // Get heritage site by slug
   const sites: HeritageAttraction[] = await db`
     SELECT * FROM attractions
@@ -354,6 +355,9 @@ async function handleDetail(db: ReturnType<typeof getDb>, slug: string) {
     ORDER BY sort_order, created_at
   `
 
+  // Pro-only tips and secrets go out without their text to everyone else (T-1199)
+  const isPro = [...tips, ...secrets].some(item => item.is_pro_only) ? await callerIsPro(req, db) : false
+
   // AI-written 'nearby recommendations' are not served until they are fact-checked: a Nov 12 2026 check of 54 of them found invented restaurants, wrong distances and made-up histories (output/T-0548-check-*.md in ~/AI-COMPANY). The rows stay in attraction_recommendations; turn this back on per checked row (T-0549).
   const recommendations: AttractionRecommendation[] = []
 
@@ -396,8 +400,8 @@ async function handleDetail(db: ReturnType<typeof getDb>, slug: string) {
       heritageMetadata: site.metadata || {},
       images: transformedImages,
       timeline: transformedTimeline,
-      tips,
-      secrets,
+      tips: redactProOnly(tips, isPro),
+      secrets: redactProOnly(secrets, isPro),
       recommendations,
     },
   })

@@ -1,7 +1,7 @@
 import type { Context, Config } from '@netlify/functions'
 import { getDb } from './lib/db.mts'
 import { calculateMatchScore, getMatchReasons, type UserPrefs } from './lib/matching.mts'
-import { optionalAuth } from './lib/auth.mts'
+import { callerIsPro, redactProOnly } from './lib/pro-content.mts'
 import { cleanAiAttraction } from './lib/ai-content.mts'
 
 interface Attraction {
@@ -454,6 +454,7 @@ async function handleDetail(
   const attraction = cleanAiAttraction(attractions[0])
 
   // Build response with optional includes
+  const isPro = includeTips || includeSecrets ? await callerIsPro(req, db) : false
   const response: {
     attraction: Attraction & {
       tips?: AttractionTip[]
@@ -470,7 +471,7 @@ async function handleDetail(
       WHERE attraction_id = ${attraction.id}
       ORDER BY sort_order, created_at
     `
-    response.attraction.tips = tips
+    response.attraction.tips = redactProOnly(tips, isPro)
   }
 
   if (includeSecrets) {
@@ -481,16 +482,7 @@ async function handleDetail(
       ORDER BY sort_order, created_at
     `
 
-    // Redact Pro-only secret content for non-Pro users
-    const userId = await optionalAuth(req)
-    let userIsPro = false
-    if (!userIsPro && userId) {
-      const proCheck = await db`SELECT is_pro FROM user_profiles WHERE user_id = ${userId}`
-      userIsPro = proCheck.length > 0 && proCheck[0].is_pro
-    }
-    response.attraction.secrets = userIsPro
-      ? secrets
-      : secrets.map(s => s.is_pro_only ? { ...s, content: null, location_hint: null } : s)
+    response.attraction.secrets = redactProOnly(secrets, isPro)
   }
 
   if (includeRecommendations) {
