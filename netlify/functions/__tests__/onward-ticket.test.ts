@@ -12,6 +12,7 @@ const mockPaymentIntent = {
   amount: 1200,
   currency: 'usd',
   metadata: { user_id: 'user-123', type: 'onward_ticket' },
+  latest_charge: { refunded: false, amount_refunded: 0, disputed: false },
 }
 
 const mockStripe = {
@@ -587,6 +588,7 @@ describe('onward-ticket function', () => {
       it('creates booking after successful payment', async () => {
         clearMockResults()
         setMockQueryResult('user_profiles', [{ is_pro: false }])
+        setMockQueryResult('INSERT INTO onward_bookings', [{ id: 'claim-1' }])
 
         mockFetch
           .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockOfferDetailResponse) })
@@ -612,6 +614,7 @@ describe('onward-ticket function', () => {
       it('refunds Stripe when Duffel order creation fails on paid path', async () => {
         clearMockResults()
         setMockQueryResult('user_profiles', [{ is_pro: false }])
+        setMockQueryResult('INSERT INTO onward_bookings', [{ id: 'claim-1' }])
 
         mockFetch
           .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockOfferDetailResponse) })

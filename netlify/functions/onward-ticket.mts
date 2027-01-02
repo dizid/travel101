@@ -428,7 +428,7 @@ async function handleBook(body: BookBody, userId: string): Promise<Response> {
   // Idempotency check for paid bookings
   const existing = await db`
     SELECT duffel_order_id, pnr, airline, origin, destination,
-           departure_time, arrival_time, hold_expires_at, passenger_name
+           departure_time, arrival_time, hold_expires_at, passenger_name, status
     FROM onward_bookings
     WHERE stripe_payment_intent_id = ${paymentIntentId}
       AND user_id = ${userId}
@@ -436,6 +436,8 @@ async function handleBook(body: BookBody, userId: string): Promise<Response> {
   `
   if (existing.length > 0) {
     const row = existing[0]
+    if (row.status === 'pending') return bookingInProgress()
+    if (row.status === 'refunded') return paymentRefunded()
     return jsonResponse({
       bookingId: row.duffel_order_id,
       pnr: row.pnr,
@@ -467,13 +469,43 @@ async function handleBook(body: BookBody, userId: string): Promise<Response> {
     return errorResponse('This payment is not an onward ticket payment for your account', 400)
   }
   // A payment stays 'succeeded' after a refund, so without this check the fee refunded for a
-  // failed booking could pay for the next one (T-1199).
+  // failed booking could pay for the next one (T-1199). No charge to look at = not accepted.
   const charge = paymentIntent.latest_charge
-  if (charge && typeof charge === 'object' && (charge.refunded || charge.amount_refunded > 0)) {
-    return errorResponse('This payment was refunded. Please pay again to book.', 400)
+  if (!charge || typeof charge !== 'object') {
+    return errorResponse('This payment could not be checked. Please try again.', 400)
   }
+  if (charge.refunded || charge.amount_refunded > 0) return paymentRefunded()
+  if (charge.disputed) return errorResponse('This payment is disputed and cannot be used.', 400)
+
+  // Claim the payment before anything is booked (T-1199): the unique index on the payment id
+  // lets one request through, so two at the same moment can't get two bookings for one fee.
+  // The placeholder values are replaced once the order exists.
+  const claimed = await db`
+    INSERT INTO onward_bookings (
+      user_id, duffel_order_id, stripe_payment_intent_id, pnr, origin, destination,
+      departure_time, hold_expires_at, passenger_name, amount_charged, status, booking_type
+    ) VALUES (
+      ${userId}, ${`pending_${paymentIntentId}`}, ${paymentIntentId}, '', '', '',
+      NOW(), NOW(), '', ${SERVICE_FEE_CENTS}, 'pending', 'paid'
+    )
+    ON CONFLICT DO NOTHING
+    RETURNING id
+  `
+  if (claimed.length === 0) return bookingInProgress()
 
   return await createDuffelBooking(db, offerId, passenger, userId, paymentIntentId, 'paid')
+}
+
+const bookingInProgress = () =>
+  errorResponse('A booking for this payment is already being made. Please wait a moment, or reach us through the Contact page.', 409, 'BOOKING_IN_PROGRESS')
+
+const paymentRefunded = () =>
+  errorResponse('This payment was refunded. Please pay again to book.', 400)
+
+/** Gives the payment back for another try: only while nothing was ordered with it. */
+async function releasePaymentClaim(db: ReturnType<typeof getDb>, paymentIntentId: string | null) {
+  if (!paymentIntentId) return
+  await db`DELETE FROM onward_bookings WHERE stripe_payment_intent_id = ${paymentIntentId} AND status = 'pending'`
 }
 
 /**
@@ -489,9 +521,16 @@ async function createDuffelBooking(
   bookingType: 'pro' | 'paid',
 ): Promise<Response> {
   // Get the offer to find the passenger ID
-  const offerRes = await duffelFetch(`/air/offers/${offerId}`)
-  const offerPassengerId = offerRes.data?.passengers?.[0]?.id
+  let offerPassengerId: string | undefined
+  try {
+    const offerRes = await duffelFetch(`/air/offers/${offerId}`)
+    offerPassengerId = offerRes.data?.passengers?.[0]?.id
+  } catch (offerError) {
+    await releasePaymentClaim(db, paymentIntentId)
+    throw offerError
+  }
   if (!offerPassengerId) {
+    await releasePaymentClaim(db, paymentIntentId)
     return errorResponse('Invalid offer: no passenger found', 400)
   }
 
@@ -522,6 +561,8 @@ async function createDuffelBooking(
 
     // Refund Stripe payment if this was a paid booking
     if (bookingType === 'paid' && paymentIntentId) {
+      // Marked first, so this payment can never be used again (T-1199)
+      await db`UPDATE onward_bookings SET status = 'refunded' WHERE stripe_payment_intent_id = ${paymentIntentId}`
       try {
         const stripe = getStripe()
         await stripe.refunds.create({ payment_intent: paymentIntentId })
@@ -572,6 +613,20 @@ async function createDuffelBooking(
         ${'active'},
         ${bookingType}
       )
+      ON CONFLICT (stripe_payment_intent_id) DO UPDATE SET
+        duffel_order_id = EXCLUDED.duffel_order_id,
+        duffel_offer_id = EXCLUDED.duffel_offer_id,
+        pnr = EXCLUDED.pnr,
+        airline = EXCLUDED.airline,
+        origin = EXCLUDED.origin,
+        destination = EXCLUDED.destination,
+        departure_time = EXCLUDED.departure_time,
+        arrival_time = EXCLUDED.arrival_time,
+        hold_expires_at = EXCLUDED.hold_expires_at,
+        passenger_name = EXCLUDED.passenger_name,
+        passenger_email = EXCLUDED.passenger_email,
+        status = EXCLUDED.status
+      WHERE onward_bookings.user_id = EXCLUDED.user_id AND onward_bookings.status = 'pending'
     `
   } catch (dbError) {
     console.error('CRITICAL: Failed to store booking in database:', {

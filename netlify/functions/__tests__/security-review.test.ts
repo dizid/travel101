@@ -146,23 +146,48 @@ describe('weather lookups', () => {
 })
 
 describe('onward ticket payment', () => {
-  it('does not accept a refunded payment for a new booking', async () => {
+  const payment = (charge: unknown) => stripePayment.retrieve.mockResolvedValue({
+    id: 'pi_1', status: 'succeeded', amount: 1200, currency: 'usd',
+    metadata: { user_id: 'user-123', type: 'onward_ticket' }, latest_charge: charge,
+  })
+  const good = { refunded: false, amount_refunded: 0, disputed: false }
+  const book = () => onwardHandler(createMockRequest('POST', '/api/onward-ticket', {
+    headers: signedIn,
+    body: {
+      action: 'book', offerId: 'off_abc', paymentIntentId: 'pi_1',
+      passenger: { given_name: 'A', family_name: 'B', born_on: '1990-01-01', gender: 'f', email: 'a@example.com', phone: '+66800000000' },
+    },
+  }), context)
+
+  beforeEach(() => {
     setMockEnv('DUFFEL_API_TOKEN', 'duffel_live_test')
     setMockEnv('STRIPE_SECRET_KEY', 'test-key')
-    stripePayment.retrieve.mockResolvedValue({
-      id: 'pi_1', status: 'succeeded', amount: 1200, currency: 'usd',
-      metadata: { user_id: 'user-123', type: 'onward_ticket' },
-      latest_charge: { refunded: true, amount_refunded: 1200 },
-    })
-    const response = await onwardHandler(createMockRequest('POST', '/api/onward-ticket', {
-      headers: signedIn,
-      body: {
-        action: 'book', offerId: 'off_abc', paymentIntentId: 'pi_1',
-        passenger: { given_name: 'A', family_name: 'B', born_on: '1990-01-01', gender: 'f', email: 'a@example.com', phone: '+66800000000' },
-      },
-    }), context)
-    expect(response.status).toBe(400)
-    expect((await parseResponse<{ error: string }>(response)).error).toContain('refunded')
+  })
+
+  it('refuses a refunded, disputed or uncheckable payment', async () => {
+    for (const charge of [{ ...good, refunded: true }, { ...good, amount_refunded: 500 }, { ...good, disputed: true }, null, 'ch_1']) {
+      payment(charge)
+      expect((await book()).status).toBe(400)
+    }
     expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it('books nothing when another request already claimed the payment', async () => {
+    payment(good)
+    setMockQueryResult('INSERT INTO onward_bookings', [])
+    expect((await book()).status).toBe(409)
+    setMockQueryResult('FROM onward_bookings', [{ status: 'pending' }])
+    expect((await book()).status).toBe(409)
+    setMockQueryResult('FROM onward_bookings', [{ status: 'refunded' }])
+    expect((await book()).status).toBe(400)
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it('gives the payment back when the offer is gone before anything is ordered', async () => {
+    payment(good)
+    setMockQueryResult('INSERT INTO onward_bookings', [{ id: 'claim-1' }])
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 404, text: () => Promise.resolve('gone') })
+    expect((await book()).status).toBe(500)
+    expect(mockSql.mock.calls.some(call => call[0].join('').includes('DELETE FROM onward_bookings'))).toBe(true)
   })
 })
