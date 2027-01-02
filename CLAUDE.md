@@ -318,9 +318,26 @@ VITE_STRIPE_PUBLISHABLE_KEY # Stripe publishable key (frontend)
 STRIPE_SECRET_KEY         # Stripe API key
 STRIPE_WEBHOOK_SECRET     # Stripe webhook signing secret
 STRIPE_PRO_PRICE_ID       # Stripe Pro subscription price
+STRIPE_WEBHOOK_SECRET_NEW # Optional second webhook endpoint (STRIPE_WEBHOOK_SECRET_DIZID: older name, still accepted)
 
 # AI
 ANTHROPIC_API_KEY         # Claude API key
+APP_SHARED_SECRET         # Speed bump on AI endpoints for signed-out callers (signed-in users skip it)
+VITE_APP_SHARED_SECRET    # Client copy; not passed to the GitHub Action build, so live sends none
+
+# Data providers (server side, optional per feature)
+DUFFEL_API_TOKEN          # Onward tickets
+GOOGLE_PLACES_API_KEY     # Places search
+UNSPLASH_ACCESS_KEY       # Photo download tracking
+WEATHERAPI_KEY            # Weather
+KIWI_API_KEY              # Flight prices
+ADMIN_API_KEY             # Admin-only endpoints (closed when unset)
+
+# Optional overrides / local only
+NEON_AUTH_ISSUER          # Default: Neon Auth origin
+NEON_AUTH_JWKS_URL        # Default: Neon Auth JWKS
+ALLOW_UNVERIFIED_USER_ID  # Unit tests only, never on Netlify
+API_URL                   # scripts/ only
 
 # Affiliate Partners
 VITE_KLOOK_AFFILIATE_ID           # Klook tours/activities
@@ -328,6 +345,11 @@ VITE_AGODA_AFFILIATE_ID           # Agoda hotel bookings
 VITE_12GO_AFFILIATE_ID            # 12go transport bookings
 VITE_GETYOURGUIDE_AFFILIATE_ID    # GetYourGuide tours
 VITE_SAFETYWING_AFFILIATE_ID      # SafetyWing travel insurance
+VITE_VIATOR_AFFILIATE_ID          # Viator (plain value in deploy.yml)
+VITE_NORDVPN_AFFILIATE_ID         # NordVPN (plain value in deploy.yml)
+
+# The live build runs in GitHub Actions: a VITE_* name (and DATABASE_URL, used by the
+# prerender) only reaches it if listed in .github/workflows/deploy.yml.
 
 # System
 URL                       # Set by Netlify (primary domain); Stripe return links use lib/site.mts instead (T-1285)
@@ -351,4 +373,4 @@ URL                       # Set by Netlify (primary domain); Stripe return links
 - **Netlify site ID**: `147e20e5-e01a-46aa-9846-41ab51af4de2`
 - **GitHub repo**: `dizid/travel101`
 - **Neon project**: `hidden-darkness-69201067` (eu-west-2), database: `neondb`
-- **Deploy**: Always use `netlify deploy --build` or Netlify MCP `deploy-site` — never drag-and-drop (no functions get deployed)
+- **Deploy**: push to `main` with `[skip netlify]`; the GitHub Action "Build & Deploy" (`.github/workflows/deploy.yml`, Node 20) builds and deploys. `netlify.toml`'s build command is only an `echo`, so never rely on a Netlify cloud build. Manual: `npm run build && netlify deploy --dir=dist --functions=netlify/functions` (add `--prod` to publish); never drag-and-drop (no functions get deployed)
