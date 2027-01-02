@@ -1,5 +1,6 @@
 import type { Context, Config } from '@netlify/functions'
 import { getDb } from './lib/db.mts'
+import { checkRateLimit, getClientIp } from './lib/rate-limit.mts'
 
 interface WeatherData {
   location: string
@@ -24,6 +25,10 @@ interface WeatherData {
 }
 
 // Thai city mapping for common locations
+// A place name only (letters of any language, spaces, . , ' -), at most 60 characters (T-1199):
+// every new value costs a call on our weather key and a row in the cache table.
+const PLACE_NAME = /^[\p{L}\p{M}][\p{L}\p{M} .,'’()-]{0,59}$/u
+
 const THAI_CITIES: Record<string, string> = {
   bangkok: 'Bangkok',
   'chiang-mai': 'Chiang Mai',
@@ -125,10 +130,24 @@ export default async (req: Request, context: Context) => {
   const apiKey = Netlify.env.get('WEATHERAPI_KEY')
   const url = new URL(req.url)
   const location = url.searchParams.get('location') || 'Bangkok'
-  const days = Math.min(parseInt(url.searchParams.get('days') || '7'), 7)
+  const requestedDays = parseInt(url.searchParams.get('days') || '7', 10)
+  const days = Number.isNaN(requestedDays) ? 7 : Math.min(Math.max(requestedDays, 1), 7)
 
   // Map slug to city name if needed
   const cityName = THAI_CITIES[location.toLowerCase()] || location
+
+  if (!PLACE_NAME.test(cityName)) {
+    return new Response(JSON.stringify({ error: 'Invalid location' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+  if (!checkRateLimit(`${getClientIp(req, context)}:weather`, 30, 60_000).allowed) {
+    return new Response(JSON.stringify({ error: 'Too many requests, please slow down' }), {
+      status: 429,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
 
   // Return fallback data if API key not configured
   if (!apiKey) {
