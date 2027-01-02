@@ -125,9 +125,11 @@ export default async (req: Request, context: Context) => {
     }
   } catch (error) {
     console.error('Matches error:', error)
-    const message = error instanceof Error ? error.message : 'Internal server error'
-    const status = message.includes('Pro subscription') ? 403 : 500
-    return json({ error: message }, status)
+    // Only our own message goes to the browser; a database error text names tables and columns (T-1199)
+    if (error instanceof Error && error.message === 'Pro subscription required') {
+      return json({ error: error.message }, 403)
+    }
+    return json({ error: 'Internal server error' }, 500)
   }
 }
 
