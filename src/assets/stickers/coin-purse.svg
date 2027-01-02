@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <title>Coin purse</title>
+  <circle cx="78" cy="52" r="22" fill="#fbbf24" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+  <circle cx="120" cy="44" r="22" fill="#f59e0b" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+  <path d="M78 42 V62 M120 34 V54" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+  <path d="M52 84 Q22 118 32 150 Q40 176 100 176 Q160 176 168 150 Q178 118 148 84 Z" fill="#fef3c7" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+  <rect x="46" y="70" width="108" height="20" rx="10" fill="#f59e0b" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+  <path d="M76 130 Q100 150 124 130" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+  <circle cx="78" cy="114" r="5" fill="#1c1917"/><circle cx="122" cy="114" r="5" fill="#1c1917"/>
+</svg>

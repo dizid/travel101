@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <title>First-aid kit</title>
+  <path d="M76 62 V48 Q76 36 88 36 H112 Q124 36 124 48 V62" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+  <rect x="28" y="60" width="144" height="108" rx="18" fill="#fef3c7" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+  <path d="M52 62 V166 M148 62 V166" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+  <path d="M90 84 H110 V104 H130 V124 H110 V144 H90 V124 H70 V104 H90 Z" fill="#f59e0b" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+</svg>
