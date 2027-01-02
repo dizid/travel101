@@ -170,11 +170,19 @@ function roundedBox(ctx: CanvasRenderingContext2D, x: number, y: number, w: numb
 }
 
 /** The largest size (down to `min`) at which `text` fits on one line; sets ctx.font. */
-function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: number, family: string, max: number, min: number) {
+function fitFont(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  weight: number,
+  family: string,
+  max: number,
+  min: number,
+  maxWidth = TEXT_WIDTH,
+) {
   let size = max
   do {
     ctx.font = `${weight} ${size}px ${family}`
-    if (ctx.measureText(text).width <= TEXT_WIDTH) return
+    if (ctx.measureText(text).width <= maxWidth) return
     size -= 2
   } while (size >= min)
 }
@@ -205,14 +213,14 @@ export async function drawFestivalCard(
   ctx.fillStyle = INK
 
   ctx.font = `150px ${BODY_FONT}`
-  ctx.fillText(emoji, middle, 185)
+  ctx.fillText(emoji, middle, 175)
 
   // Name (up to two lines) and Thai name
   ctx.font = `700 78px ${DISPLAY_FONT}`
-  let y = 295
+  let y = 280
   for (const line of wrapText(content.name, TEXT_WIDTH, 2, measure)) {
     ctx.fillText(line, middle, y)
-    y += 88
+    y += 84
   }
   if (content.nameThai) {
     fitFont(ctx, content.nameThai, 600, THAI_FONT, 48, 32)
@@ -221,16 +229,16 @@ export async function drawFestivalCard(
 
   // Countdown badge
   ctx.fillStyle = '#ffffff'
-  roundedBox(ctx, 80, 480, TEXT_WIDTH, 330, 48)
+  roundedBox(ctx, 80, 500, TEXT_WIDTH, 320, 48)
   ctx.fillStyle = '#c2410c'
   if (content.countNumber) {
     ctx.font = `700 200px ${DISPLAY_FONT}`
-    ctx.fillText(content.countNumber, middle, 690)
+    ctx.fillText(content.countNumber, middle, 703)
     ctx.font = `600 58px ${BODY_FONT}`
-    ctx.fillText(content.countLabel, middle, 772)
+    ctx.fillText(content.countLabel, middle, 782)
   } else {
-    fitFont(ctx, content.countLabel, 700, DISPLAY_FONT, 88, 56)
-    ctx.fillText(content.countLabel, middle, 675)
+    fitFont(ctx, content.countLabel, 700, DISPLAY_FONT, 88, 56, TEXT_WIDTH - 100) // air inside the box
+    ctx.fillText(content.countLabel, middle, 688)
   }
 
   // Date and place
