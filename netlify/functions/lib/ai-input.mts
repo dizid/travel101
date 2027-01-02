@@ -38,3 +38,12 @@ export function shortList(value: unknown): string {
         .slice(0, MAX_PROFILE_LIST).map(item => item.slice(0, MAX_PROFILE_TEXT)).join(', ')
     : ''
 }
+
+/** Up to `maxItems` non-empty short strings; `fallback` when nothing usable was sent. */
+export function cleanList(value: unknown, maxItems: number, fallback: string[] = []): string[] {
+  const items = Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+        .slice(0, maxItems).map(item => item.slice(0, MAX_PROFILE_TEXT))
+    : []
+  return items.length > 0 ? items : fallback
+}
