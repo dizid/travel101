@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@stores/userStore'
 import { useSubscription } from '@/composables/useSubscription'
@@ -45,32 +45,42 @@ async function waitForTripPass() {
   }
 }
 
-onMounted(async () => {
-  if (userStore.isAuthenticated) {
-    await fetchStatus()
-    fetchUsage()
-  }
+// Loads the plan and finishes what the ?upgrade= link started. Needs a signed-in visitor.
+async function loadPlan(upgradeParam: unknown) {
+  await fetchStatus()
+  fetchUsage()
 
+  if (upgradeParam === 'success') {
+    userStore.setPro(true) // just paid: Stripe's message to our server may still be on its way
+  } else if (upgradeParam === 'trip-pass-success') {
+    await waitForTripPass()
+  } else if (!userStore.isPro) {
+    // (fetchStatus above has set isPro: a Pro user must not buy Pro twice)
+    // Resume the purchase that was interrupted by the sign-in redirect (see
+    // useSubscription) so the user doesn't have to click it again after logging in.
+    if (upgradeParam === 'trip-pass') await startTripPassCheckout()
+    else if (upgradeParam === 'true') await startCheckout()
+  }
+}
+
+onMounted(() => {
   // Capture and clear the upgrade query param up front so a page refresh
   // doesn't re-trigger success handling or a duplicate checkout attempt.
   const upgradeParam = route.query.upgrade
-  if (upgradeParam) {
-    router.replace({ query: {} })
-  }
+  if (upgradeParam) router.replace({ query: {} })
+  if (upgradeParam === 'success') userStore.setPro(true)
 
-  if (upgradeParam === 'success') {
-    userStore.setPro(true)
-  } else if (upgradeParam === 'trip-pass-success' && userStore.isAuthenticated) {
-    await waitForTripPass()
-  } else if (upgradeParam === 'trip-pass' && userStore.isAuthenticated && !userStore.isPro) {
-    await startTripPassCheckout() // picked the Trip Pass, then had to sign in first
-  } else if (upgradeParam === 'true' && userStore.isAuthenticated && !userStore.isPro) {
-    // (fetchStatus above has set isPro: a Pro user must not get a second subscription)
-    // Resume the "Start Free Trial" click that was interrupted by the sign-in
-    // redirect (see useSubscription.startCheckout) so the user doesn't have
-    // to click it again after logging in.
-    await startCheckout()
+  if (userStore.isAuthenticated) {
+    loadPlan(upgradeParam)
+    return
   }
+  // A fresh page load (a refresh, or coming back from Stripe): App.vue confirms the
+  // sign-in a moment later, so wait for that once.
+  const stop = watch(() => userStore.isAuthenticated, signedIn => {
+    if (!signedIn) return
+    stop()
+    loadPlan(upgradeParam)
+  })
 })
 
 const quickLinks = [

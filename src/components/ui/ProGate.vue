@@ -36,7 +36,7 @@ const proFeatures = [
         <div class="text-5xl mb-4">🔒</div>
         <h2 class="text-2xl font-bold mb-2">Pro Feature</h2>
         <p class="text-white/80 text-sm">
-          {{ featureName }} is available with a Trip Pass or Pro monthly.
+          {{ featureName }} is available with a Trip Pass or monthly Pro.
         </p>
       </div>
 
