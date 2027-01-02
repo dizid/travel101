@@ -319,6 +319,9 @@ STRIPE_SECRET_KEY         # Stripe API key
 STRIPE_WEBHOOK_SECRET     # Stripe webhook signing secret
 STRIPE_PRO_PRICE_ID       # Stripe Pro subscription price
 
+# Preview only (T-1230): never set on the live build
+VITE_TRIP_PASS_PREVIEW    # 'true' = build shows the one-off Trip Pass + Offline Trip Pack (page /preview/trip-pass, upgrade window, trip planner) and switches ALL checkout off. Price/offer need Marc's OK; server side (Stripe price, webhook, 90-day access) is not built
+
 # AI
 ANTHROPIC_API_KEY         # Claude API key
 
