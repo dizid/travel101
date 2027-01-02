@@ -63,7 +63,7 @@ type Capability = {
 const heroStats = [
   { count: '400+', label: 'Places' },
   { count: '50+', label: 'Festivals' },
-  { count: '8', label: 'UNESCO' },
+  { count: '8', label: 'UNESCO sites' },
   { count: '30+', label: 'Guides' },
   { count: '211', label: 'Phrases' },
 ]
@@ -101,7 +101,7 @@ const capabilities: Capability[] = [
   {
     sticker: heartPinSticker,
     title: 'Smart Match',
-    blurb: 'Tell us what you love and AI finds places that fit',
+    blurb: 'Tell us what you love and see the places that fit',
     route: '/smart-match',
     tint: 'bg-rose-100',
     pro: true,
@@ -164,8 +164,8 @@ const paymentSteps = [
     text: "Make an account and add your card on Stripe's secure payment page. Your first 7 days cost nothing. The free trial is for first-time members.",
   },
   {
-    title: 'Stay or stop, both are fine',
-    text: 'After the trial, Pro is $10 a month. Stop any time with "Manage Subscription" on your dashboard. Stop within the 7 days and you pay nothing.',
+    title: 'Stay or cancel, both are fine',
+    text: 'After the trial, Pro is $10 a month. Cancel any time with "Manage Subscription" on your dashboard and keep Pro until the end of the paid month. Cancel within the 7 days and you pay nothing.',
   },
 ]
 
@@ -222,7 +222,7 @@ const bookingPartners = [
             <button
               type="button"
               @click="planMyTrip"
-              class="group flex items-center gap-4 text-left bg-white rounded-3xl border-2 border-edge hover:border-brand-300 shadow-soft hover:shadow-thai-lg p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 min-h-[44px]"
+              class="group flex items-center md:flex-col lg:flex-row gap-4 md:gap-3 lg:gap-4 text-left md:text-center lg:text-left bg-white rounded-3xl border-2 border-edge hover:border-brand-300 shadow-soft hover:shadow-thai-lg p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 min-h-[44px]"
             >
               <span class="flex-shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center bg-orange-100">
                 <img :src="tuktukSticker" alt="" width="48" height="48" class="w-12 h-12" />
@@ -231,28 +231,28 @@ const bookingPartners = [
                 <span class="block font-semibold text-ink group-hover:text-brand-deep transition-colors">Plan my trip</span>
                 <span class="block text-sm text-ink-muted mt-0.5">Day by day, with your budget</span>
               </span>
-              <RightOutlined class="text-brand-deep" />
+              <RightOutlined class="text-brand-deep md:!hidden lg:!inline-flex" />
             </button>
 
             <RouterLink
               to="/visa"
-              class="group flex items-center gap-4 text-left bg-white rounded-3xl border-2 border-edge hover:border-brand-300 shadow-soft hover:shadow-thai-lg p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 min-h-[44px]"
+              class="group flex items-center md:flex-col lg:flex-row gap-4 md:gap-3 lg:gap-4 text-left md:text-center lg:text-left bg-white rounded-3xl border-2 border-edge hover:border-brand-300 shadow-soft hover:shadow-thai-lg p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 min-h-[44px]"
             >
               <span class="flex-shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center bg-sky-100">
                 <img :src="passportSticker" alt="" width="48" height="48" class="w-12 h-12" />
               </span>
               <span class="min-w-0 flex-1">
                 <span class="block font-semibold text-ink group-hover:text-brand-deep transition-colors">Check my visa</span>
-                <span class="block text-sm text-ink-muted mt-0.5">A few easy questions, about a minute</span>
+                <span class="block text-sm text-ink-muted mt-0.5">Done in about a minute</span>
               </span>
-              <RightOutlined class="text-brand-deep" />
+              <RightOutlined class="text-brand-deep md:!hidden lg:!inline-flex" />
             </RouterLink>
 
             <!-- T-0910: onward booking is paused, so this card opens the free guide
                  instead of promising a booking ("Bookable in 2 minutes") -->
             <RouterLink
               to="/guides/onward-ticket-thailand"
-              class="group flex items-center gap-4 text-left bg-white rounded-3xl border-2 border-edge hover:border-brand-300 shadow-soft hover:shadow-thai-lg p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 min-h-[44px]"
+              class="group flex items-center md:flex-col lg:flex-row gap-4 md:gap-3 lg:gap-4 text-left md:text-center lg:text-left bg-white rounded-3xl border-2 border-edge hover:border-brand-300 shadow-soft hover:shadow-thai-lg p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 min-h-[44px]"
             >
               <span class="flex-shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center bg-teal-100">
                 <img :src="boatSticker" alt="" width="48" height="48" class="w-12 h-12" />
@@ -261,7 +261,7 @@ const bookingPartners = [
                 <span class="block font-semibold text-ink group-hover:text-brand-deep transition-colors">Need an onward ticket?</span>
                 <span class="block text-sm text-ink-muted mt-0.5">What airlines may ask</span>
               </span>
-              <RightOutlined class="text-brand-deep" />
+              <RightOutlined class="text-brand-deep md:!hidden lg:!inline-flex" />
             </RouterLink>
         </div>
 
@@ -303,7 +303,7 @@ const bookingPartners = [
             Everything you need for Thailand
           </h2>
           <p class="text-lg text-ink-muted">
-            From your first visa question to your last mango sticky rice. Cards marked PRO have a paid part.
+            From your first visa question to your last mango sticky rice. Cards marked PRO include paid features.
           </p>
         </div>
 
@@ -312,7 +312,7 @@ const bookingPartners = [
             v-for="cap in capabilities"
             :key="cap.route"
             :to="cap.route"
-            class="group relative card-thai !rounded-3xl"
+            class="group relative card-thai !rounded-3xl !p-4 sm:!p-6 flex items-center gap-4 sm:block"
           >
             <ProBadge
               v-if="cap.pro"
@@ -320,15 +320,21 @@ const bookingPartners = [
               class="absolute top-4 right-4 !bg-none !bg-brand-deep"
             />
             <div
-              class="w-20 h-20 rounded-2xl mb-4 flex items-center justify-center"
+              class="w-[72px] h-[72px] sm:w-20 sm:h-20 sm:mb-4 rounded-2xl flex flex-shrink-0 items-center justify-center"
               :class="cap.tint"
             >
               <img :src="cap.sticker" alt="" width="60" height="60" class="w-[60px] h-[60px] group-hover:scale-110 transition-transform" />
             </div>
-            <h3 class="text-lg font-semibold text-ink mb-1.5 group-hover:text-brand-deep transition-colors">
-              {{ cap.title }}
-            </h3>
-            <p class="text-ink-muted text-sm leading-relaxed">{{ cap.blurb }}</p>
+            <div class="min-w-0">
+              <!-- pr-14 on phones: room for the PRO badge in the corner -->
+              <h3
+                class="text-lg font-semibold text-ink mb-1 sm:mb-1.5 group-hover:text-brand-deep transition-colors"
+                :class="{ 'pr-14 sm:pr-0': cap.pro }"
+              >
+                {{ cap.title }}
+              </h3>
+              <p class="text-ink-muted text-sm leading-relaxed">{{ cap.blurb }}</p>
+            </div>
           </RouterLink>
         </div>
       </div>
@@ -346,7 +352,7 @@ const bookingPartners = [
           </div>
           <RouterLink
             to="/festivals"
-            class="hidden sm:flex items-center gap-2 text-brand-deep font-medium hover:text-brand-800"
+            class="hidden sm:flex items-center gap-2 text-brand-800 font-medium hover:underline"
           >
             View all <RightOutlined class="text-xs" />
           </RouterLink>
@@ -360,8 +366,9 @@ const bookingPartners = [
       </div>
     </section>
 
-    <!-- Section 4: Hidden Gems -->
-    <section class="py-14 md:py-20">
+    <!-- Section 4: Hidden Gems. Only with places to show: the home page doesn't load places itself,
+         so for a new visitor this was a heading above an empty space -->
+    <section v-if="countryStore.hiddenGems.length" class="py-14 md:py-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between mb-8">
           <div>
@@ -405,10 +412,10 @@ const bookingPartners = [
               Tell us what you love
             </h2>
             <p class="text-lg text-ink-muted mb-8">
-              Beaches or temples? Busy or quiet? Three short questions, and we'll show which places suit you best.
+              Beaches or temples? Busy or quiet? Three short questions, and we'll show you which places suit you best.
             </p>
 
-            <p class="text-sm text-ink-muted mb-3">It can look like this:</p>
+            <p class="text-sm text-ink-muted mb-3">Here's an example:</p>
             <div class="flex justify-center gap-4 mb-10">
               <div class="bg-white rounded-3xl shadow-soft p-4 text-center w-32">
                 <div class="text-3xl mb-2">🏖️</div>
@@ -460,7 +467,7 @@ const bookingPartners = [
         <div class="text-center mb-12">
           <h2 class="text-3xl md:text-4xl font-display font-bold text-ink mb-4">Free vs Pro</h2>
           <p class="text-lg text-ink-muted">
-            Most of HappyRoam is free, and stays free. Pro is there when you want the AI to do the planning.
+            Most of HappyRoam is free forever. Pro is there when you want the AI to do the planning.
           </p>
         </div>
 
@@ -491,7 +498,7 @@ const bookingPartners = [
               </li>
             </ul>
             <RouterLink to="/attractions" class="btn-thai-outline text-center">
-              Start exploring, it's free
+              Start exploring for free
             </RouterLink>
           </div>
 
@@ -533,7 +540,7 @@ const bookingPartners = [
               {{ checkoutLoading ? 'Loading...' : 'Start 7-Day Free Trial' }}
             </button>
             <p class="text-center text-sm text-ink-muted mt-3">
-              No charge for 7 days. Cancel anytime.
+              You sign in first. No charge for 7 days, cancel anytime.
             </p>
           </div>
         </div>
@@ -565,7 +572,7 @@ const bookingPartners = [
         <div class="text-center mb-10">
           <h2 class="text-2xl md:text-3xl font-display font-bold text-ink mb-3">Ready to Book?</h2>
           <p class="text-ink-muted max-w-2xl mx-auto">
-            Four booking sites we like to send you to. If you book through these links we may earn a small commission, at no extra cost to you.
+            Four booking sites we recommend. If you book through these links, we may earn a small commission, at no extra cost to you.
           </p>
         </div>
 

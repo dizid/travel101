@@ -342,6 +342,7 @@ URL                       # Set by Netlify (primary domain); Stripe return links
 - Prefer editing existing files over creating new ones
 - Use parameterized SQL queries (tagged template syntax) for all database operations
 - Follow existing Thai-inspired theming (gold, royal blue, teal, coral palette)
+- Home page (T-1270, 'liever maken' 2027): cream/peach/mint bands, `src/components/home/HeroScene.vue` plus the stickers in `src/assets/stickers`, and `brand-deep` for orange text and buttons (white on gold is too light to read). "How paying works" must keep matching `subscription.mts` and /terms
 - Use the Neon and Stripe MCP servers for database/payment operations
 
 ## Deployment
