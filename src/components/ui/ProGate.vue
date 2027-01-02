@@ -9,7 +9,7 @@ defineProps<{
 
 const router = useRouter()
 const userStore = useUserStore()
-const { startCheckout, loading } = useSubscription()
+const { startCheckout, loading, checkoutError } = useSubscription()
 
 const proFeatures = [
   'AI Itinerary Planner — multi-day plans, ICS & PDF export',
@@ -68,6 +68,7 @@ const proFeatures = [
         >
           {{ loading ? 'Loading...' : 'Start 7-Day Free Trial' }}
         </button>
+        <p v-if="checkoutError" role="alert" class="text-red-600 text-sm mt-3">{{ checkoutError }}</p>
 
         <p class="text-gray-400 text-xs mt-3 mb-6">
           $10/month after trial &bull; Cancel anytime

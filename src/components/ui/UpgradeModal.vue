@@ -17,7 +17,7 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const { startCheckout, loading } = useSubscription()
+const { startCheckout, loading, checkoutError } = useSubscription()
 
 const proFeatures = [
   { icon: '🎯', label: 'AI Itinerary Planner', description: 'Multi-day plans, ICS & PDF export' },
@@ -114,6 +114,7 @@ async function handleUpgrade() {
               <CrownFilled v-else />
               {{ loading ? 'Loading...' : 'Start Free Trial' }}
             </button>
+            <p v-if="checkoutError" role="alert" class="text-center text-sm text-red-600">{{ checkoutError }}</p>
 
             <p class="text-center text-xs text-gray-400 mt-3">
               Cancel anytime. No charge for 7 days.
