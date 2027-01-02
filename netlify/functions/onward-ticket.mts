@@ -2,6 +2,7 @@ import type { Context } from '@netlify/functions'
 import Stripe from 'stripe'
 import { requireAuth, validateAuth } from './lib/auth.mts'
 import { getDb } from './lib/db.mts'
+import { checkRateLimit, getClientIp } from './lib/rate-limit.mts'
 import { jsonResponse, errorResponse, badRequest, serverError, methodNotAllowed } from './lib/responses.mts'
 
 // Service fee for non-Pro onward ticket reservation ($12.00)
@@ -127,6 +128,10 @@ export default async (req: Request, context: Context) => {
         // T-0597: with a test token Duffel returns sandbox flights ("Duffel Airways"),
         // which travellers took for real offers; nothing is searched until booking is live.
         if (!duffelIsLive()) return bookingUnavailable()
+        // Public and every new route costs a Duffel search (T-1199; per instance, see lib/rate-limit.mts)
+        if (!checkRateLimit(`${getClientIp(req, context)}:onward-search`, 10, 60_000).allowed) {
+          return errorResponse('Too many searches, please wait a minute', 429, 'RATE_LIMITED')
+        }
         return await handleSearch(body)
 
       // Optional auth — returns defaults for unauthenticated users
@@ -446,7 +451,7 @@ async function handleBook(body: BookBody, userId: string): Promise<Response> {
 
   const stripe = getStripe()
 
-  const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId)
+  const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['latest_charge'] })
   if (paymentIntent.status !== 'succeeded') {
     return errorResponse('Payment not completed', 400)
   }
@@ -460,6 +465,12 @@ async function handleBook(body: BookBody, userId: string): Promise<Response> {
     paymentIntent.currency !== 'usd'
   ) {
     return errorResponse('This payment is not an onward ticket payment for your account', 400)
+  }
+  // A payment stays 'succeeded' after a refund, so without this check the fee refunded for a
+  // failed booking could pay for the next one (T-1199).
+  const charge = paymentIntent.latest_charge
+  if (charge && typeof charge === 'object' && (charge.refunded || charge.amount_refunded > 0)) {
+    return errorResponse('This payment was refunded. Please pay again to book.', 400)
   }
 
   return await createDuffelBooking(db, offerId, passenger, userId, paymentIntentId, 'paid')
