@@ -1,6 +1,7 @@
 import type { Context, Config } from '@netlify/functions'
 import { getDb, type DbUserProfile } from './lib/db.mts'
 import { requireAuth } from './lib/auth.mts'
+import { rowHasPro } from './lib/pro-access.mts'
 
 // Saved preferences are a few short choices (the longest stored one is under 300 characters)
 const MAX_PREFS_CHARS = 5000
@@ -11,6 +12,9 @@ function prefsJson(prefs: unknown): string | null {
   const text = JSON.stringify(prefs)
   return text.length <= MAX_PREFS_CHARS ? text : null
 }
+
+/** The profile as the app sees it: is_pro is also true while a Trip Pass runs (T-1540). */
+const withProStatus = (row: Record<string, unknown>) => ({ ...row, is_pro: rowHasPro(row) })
 
 const invalidPrefs = () =>
   new Response(JSON.stringify({ error: 'Invalid preferences' }), {
@@ -41,7 +45,7 @@ export default async (req: Request, context: Context) => {
             headers: { 'Content-Type': 'application/json' },
           })
         }
-        return new Response(JSON.stringify(result[0]), {
+        return new Response(JSON.stringify(withProStatus(result[0])), {
           headers: { 'Content-Type': 'application/json' },
         })
       }
@@ -59,7 +63,7 @@ export default async (req: Request, context: Context) => {
             updated_at = NOW()
           RETURNING *
         `
-        return new Response(JSON.stringify(result[0]), {
+        return new Response(JSON.stringify(withProStatus(result[0])), {
           status: 201,
           headers: { 'Content-Type': 'application/json' },
         })
@@ -82,7 +86,7 @@ export default async (req: Request, context: Context) => {
             headers: { 'Content-Type': 'application/json' },
           })
         }
-        return new Response(JSON.stringify(result[0]), {
+        return new Response(JSON.stringify(withProStatus(result[0])), {
           headers: { 'Content-Type': 'application/json' },
         })
       }

@@ -63,6 +63,22 @@ describe('useSubscription', () => {
     })
   })
 
+  describe('startTripPassCheckout', () => {
+    it('asks for the one-off pass and goes to Stripe', async () => {
+      mockFetch.mockResolvedValueOnce(createMockResponse({ url: 'https://checkout.stripe.com/pay/cs_pass' }))
+      await useSubscription().startTripPassCheckout()
+      expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({ action: 'create-trip-pass-checkout' })
+      expect(mockLocation.href).toBe('https://checkout.stripe.com/pay/cs_pass')
+    })
+
+    it('remembers the pass when someone has to sign in first', async () => {
+      userStore.clearAuthUser()
+      await useSubscription().startTripPassCheckout()
+      expect(mockFetch).not.toHaveBeenCalled()
+      expect(decodeURIComponent(mockLocation.href)).toContain('/auth/sign-in?redirect=/dashboard?upgrade=trip-pass')
+    })
+  })
+
   describe('startCheckout', () => {
     it('should redirect to Stripe checkout URL', async () => {
       mockFetch.mockResolvedValueOnce(

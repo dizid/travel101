@@ -2,6 +2,7 @@ import type { Context } from '@netlify/functions'
 import Stripe from 'stripe'
 import { requireAuth, validateAuth } from './lib/auth.mts'
 import { getDb } from './lib/db.mts'
+import { hasProAccess } from './lib/pro-access.mts'
 import { checkRateLimit, getClientIp } from './lib/rate-limit.mts'
 import { jsonResponse, errorResponse, badRequest, serverError, methodNotAllowed } from './lib/responses.mts'
 
@@ -207,10 +208,7 @@ async function handleStatus(userId: string | null): Promise<Response> {
   const db = getDb()
 
   // Check Pro status from DB
-  const userResult = await db`
-    SELECT is_pro FROM user_profiles WHERE user_id = ${userId}
-  `
-  const isPro = userResult.length > 0 && userResult[0].is_pro === true
+  const isPro = await hasProAccess(db, userId)
 
   let bookingsThisMonth = 0
   if (isPro) {
@@ -389,10 +387,7 @@ async function handleBook(body: BookBody, userId: string): Promise<Response> {
   const db = getDb()
 
   // Check Pro status from DB
-  const userResult = await db`
-    SELECT is_pro FROM user_profiles WHERE user_id = ${userId}
-  `
-  const isPro = userResult.length > 0 && userResult[0].is_pro === true
+  const isPro = await hasProAccess(db, userId)
 
   if (isPro) {
     // Pro path: enforce monthly booking limit

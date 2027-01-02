@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import BodyTeleport from '@/components/common/BodyTeleport.vue'
-import { useSubscription } from '@/composables/useSubscription'
+import TripPassOffer from '@/components/features/TripPassOffer.vue'
 import {
   CrownFilled,
   CloseOutlined,
-  LoadingOutlined,
 } from '@ant-design/icons-vue'
 
 defineProps<{
@@ -17,20 +16,15 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const { startCheckout, loading } = useSubscription()
-
 const proFeatures = [
   { icon: '🎯', label: 'AI Itinerary Planner', description: 'Multi-day plans, ICS & PDF export' },
   { icon: '🎒', label: 'AI Packing Lists', description: 'Weather + activity-aware' },
+  { icon: '📄', label: 'Offline Trip Pack', description: 'Your whole trip in one PDF' },
   { icon: '♾️', label: 'Unlimited AI usage', description: 'No daily limits on Smart Match, Chat, tools' },
   { icon: '⭐', label: 'Smart Match favorites', description: 'Save your top destinations' },
   // T-0910: "Onward Tickets — 2 free bookings/month" removed while onward booking is paused
   { icon: '🔔', label: 'Travel Alerts dashboard', description: 'Visa, weather, safety alerts in one view' },
 ]
-
-async function handleUpgrade() {
-  await startCheckout()
-}
 </script>
 
 <template>
@@ -96,28 +90,8 @@ async function handleUpgrade() {
               </li>
             </ul>
 
-            <!-- Pricing -->
-            <div class="text-center mb-6">
-              <p class="text-xs text-gray-500 mb-1">7-day free trial, then</p>
-              <p class="text-3xl font-bold text-gray-900">
-                $10<span class="text-lg font-normal text-gray-500">/month</span>
-              </p>
-            </div>
-
-            <!-- CTA -->
-            <button
-              @click="handleUpgrade"
-              :disabled="loading"
-              class="w-full py-4 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold rounded-xl hover:shadow-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-            >
-              <LoadingOutlined v-if="loading" class="animate-spin" />
-              <CrownFilled v-else />
-              {{ loading ? 'Loading...' : 'Start Free Trial' }}
-            </button>
-
-            <p class="text-center text-xs text-gray-400 mt-3">
-              Cancel anytime. No charge for 7 days.
-            </p>
+            <!-- One-off Trip Pass first, monthly Pro second (T-1230) -->
+            <TripPassOffer group-name="upgrade-modal-offer" />
           </div>
         </div>
       </div>

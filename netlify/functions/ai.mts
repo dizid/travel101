@@ -1,6 +1,7 @@
 import type { Context, Config } from '@netlify/functions'
 import Anthropic from '@anthropic-ai/sdk'
 import { getDb } from './lib/db.mts'
+import { hasProAccess } from './lib/pro-access.mts'
 import { checkAndIncrementUsage, checkAndIncrementAnonUsage } from './lib/usage.mts'
 import { optionalAuth } from './lib/auth.mts'
 import { validateAppSecret } from './lib/security.mts'
@@ -16,8 +17,7 @@ const MAX_MESSAGE_LENGTH = 4000
 // it has no .sql property and no .rows (the test mock used to add both, so the chat-history
 // queries passed the tests but threw in production).
 async function requirePro(db: ReturnType<typeof getDb>, userId: string): Promise<boolean> {
-  const rows = await db`SELECT is_pro FROM user_profiles WHERE user_id = ${userId}`
-  return rows[0]?.is_pro ?? false
+  return hasProAccess(db, userId)
 }
 
 const SYSTEM_PROMPT = `You are a friendly and knowledgeable Thailand travel advisor. You help travelers with:

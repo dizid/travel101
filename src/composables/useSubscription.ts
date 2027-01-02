@@ -5,6 +5,7 @@ import { signIn } from './useAuth'
 
 interface SubscriptionStatus {
   isPro: boolean
+  tripPassUntil: string | null // end of a running one-off Trip Pass
   subscription: {
     status: string
     currentPeriodEnd: string
@@ -26,21 +27,25 @@ export function useSubscription() {
     return status
   }
 
-  async function startCheckout() {
-    // Require authentication for subscription checkout
+  // afterSignIn: the dashboard picks the purchase up again when someone had to sign in first
+  async function checkout(action: 'create-checkout' | 'create-trip-pass-checkout', afterSignIn: string) {
+    // Require authentication for every checkout
     if (!userStore.isAuthenticated) {
-      signIn('/dashboard?upgrade=true')
+      signIn(afterSignIn)
       return null
     }
 
-    const result = await post<{ url: string }>('/subscription', {
-      action: 'create-checkout',
-    })
+    const result = await post<{ url: string }>('/subscription', { action })
     if (result?.url) {
       window.location.href = result.url
     }
     return result
   }
+
+  /** The monthly plan */
+  const startCheckout = () => checkout('create-checkout', '/dashboard?upgrade=true')
+  /** The one-off 90-day Trip Pass */
+  const startTripPassCheckout = () => checkout('create-trip-pass-checkout', '/dashboard?upgrade=trip-pass')
 
   async function openPortal() {
     // Require authentication for billing portal
@@ -65,14 +70,21 @@ export function useSubscription() {
     return end ? new Date(end).toLocaleDateString() : null
   })
 
+  const tripPassEndDate = computed(() => {
+    const end = subscriptionStatus.value?.tripPassUntil
+    return end ? new Date(end).toLocaleDateString(undefined, { dateStyle: 'long' }) : null
+  })
+
   return {
     loading,
     error,
     subscriptionStatus,
     isPro,
     nextBillingDate,
+    tripPassEndDate,
     fetchStatus,
     startCheckout,
+    startTripPassCheckout,
     openPortal,
   }
 }

@@ -34,6 +34,7 @@ import {
   CloseOutlined,
 } from '@ant-design/icons-vue'
 import { useRouteSeo } from '@/composables/useSeo'
+import OfflinePackButton from '@/components/features/OfflinePackButton.vue'
 
 // Own title, description and canonical for this prerendered page
 useRouteSeo('itinerary')
@@ -600,6 +601,9 @@ async function handleDeleteActivity(activityId: string) {
               </div>
             </div>
           </div>
+
+          <!-- Everything for the trip in one offline PDF (T-1230) -->
+          <OfflinePackButton :trip="currentItinerary" />
 
           <!-- AI Suggestions Panel -->
           <Transition

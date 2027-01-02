@@ -41,7 +41,7 @@ const lastUpdated = 'January 2026'
           <h2 class="text-xl font-semibold text-gray-900 mb-4">Service Description</h2>
           <p class="text-gray-600">
             HappyRoam provides travel information, visa guidance, and trip planning tools for Thailand.
-            Our service includes both free features and premium Pro features available through subscription.
+            Our service includes both free features and premium Pro features, available with a monthly subscription or a one-time Trip Pass.
           </p>
         </section>
 
@@ -73,6 +73,15 @@ const lastUpdated = 'January 2026'
           <p class="text-gray-600">
             Pro subscriptions are billed according to the plan selected.
             Cancellations take effect at the end of the current billing period.
+            Refunds are handled on a case-by-case basis.
+          </p>
+        </section>
+
+        <section class="mb-8">
+          <h2 class="text-xl font-semibold text-gray-900 mb-4">Thailand Trip Pass</h2>
+          <p class="text-gray-600">
+            The Trip Pass is a one-time payment for 90 days of Pro, starting when your payment is confirmed.
+            It is not a subscription: it ends by itself and does not renew.
             Refunds are handled on a case-by-case basis.
           </p>
         </section>

@@ -15,6 +15,7 @@ export interface DbUserProfile {
   is_pro: boolean
   stripe_customer_id: string | null
   stripe_subscription_id: string | null
+  trip_pass_until: Date | null
   created_at: Date
   updated_at: Date
 }

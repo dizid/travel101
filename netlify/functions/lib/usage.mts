@@ -1,4 +1,5 @@
 import type { NeonQueryFunction } from '@neondatabase/serverless'
+import { hasProAccess } from './pro-access.mts'
 
 // Daily limits for free users (1 per feature to encourage Pro upgrade)
 export const FREE_LIMITS = {
@@ -61,10 +62,7 @@ export async function checkAndIncrementUsage(
   userId: string,
   featureType: FeatureType,
 ): Promise<UsageCheckResult> {
-  const userResult = await db`
-    SELECT is_pro FROM user_profiles WHERE user_id = ${userId}
-  `
-  const isPro = userResult.length > 0 && userResult[0].is_pro
+  const isPro = await hasProAccess(db, userId)
 
   // Pro users have unlimited access - still track for analytics
   if (isPro) {
@@ -99,7 +97,7 @@ export async function checkAndIncrementUsage(
     SELECT ${userId}, ${featureType}, CURRENT_DATE, 1
     WHERE (SELECT COALESCE(SUM(u.usage_count), 0) FROM ai_usage u
            WHERE u.usage_date = CURRENT_DATE
-             AND NOT EXISTS (SELECT 1 FROM user_profiles p WHERE p.user_id = u.user_id AND p.is_pro))
+             AND NOT EXISTS (SELECT 1 FROM user_profiles p WHERE p.user_id = u.user_id AND (p.is_pro OR p.trip_pass_until > NOW())))
       + (SELECT COALESCE(SUM(usage_count), 0) FROM ai_anon_usage WHERE usage_date = CURRENT_DATE)
       < ${FREE_GLOBAL_DAILY_LIMIT}
     ON CONFLICT (user_id, feature_type, usage_date)
@@ -119,10 +117,7 @@ export async function getUsageStatus(
   db: NeonQueryFunction<false, false>,
   userId: string,
 ): Promise<{ usage: Record<FeatureType, UsageData>; isPro: boolean }> {
-  const userResult = await db`
-    SELECT is_pro FROM user_profiles WHERE user_id = ${userId}
-  `
-  const isPro = userResult.length > 0 && userResult[0].is_pro
+  const isPro = await hasProAccess(db, userId)
 
   // Pro users get unlimited
   if (isPro) {
@@ -163,10 +158,7 @@ export async function checkUsage(
   userId: string,
   featureType: FeatureType
 ): Promise<UsageData & { isPro: boolean }> {
-  const userResult = await db`
-    SELECT is_pro FROM user_profiles WHERE user_id = ${userId}
-  `
-  const isPro = userResult.length > 0 && userResult[0].is_pro
+  const isPro = await hasProAccess(db, userId)
 
   if (isPro) {
     return { used: 0, limit: Infinity, remaining: Infinity, isPro: true }
@@ -221,7 +213,7 @@ export async function checkAndIncrementAnonUsage(
     SELECT ${anonId}, ${featureType}, CURRENT_DATE, 1
     WHERE (SELECT COALESCE(SUM(u.usage_count), 0) FROM ai_usage u
            WHERE u.usage_date = CURRENT_DATE
-             AND NOT EXISTS (SELECT 1 FROM user_profiles p WHERE p.user_id = u.user_id AND p.is_pro))
+             AND NOT EXISTS (SELECT 1 FROM user_profiles p WHERE p.user_id = u.user_id AND (p.is_pro OR p.trip_pass_until > NOW())))
       + (SELECT COALESCE(SUM(usage_count), 0) FROM ai_anon_usage WHERE usage_date = CURRENT_DATE)
       < ${FREE_GLOBAL_DAILY_LIMIT}
     ON CONFLICT (anon_id, feature_type, usage_date)

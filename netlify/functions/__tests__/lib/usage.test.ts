@@ -30,7 +30,7 @@ describe('usage lib', () => {
 
   describe('checkAndIncrementUsage', () => {
     it('should allow Pro users with unlimited access', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: true }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: true }])
 
       const result = await checkAndIncrementUsage(mockSql, 'user-pro', 'general_chat')
 
@@ -40,7 +40,7 @@ describe('usage lib', () => {
     })
 
     it('should allow free user within limit', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: false }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: false }])
       setMockQueryResult('SELECT usage_count FROM ai_usage', [])
 
       const result = await checkAndIncrementUsage(mockSql, 'user-free', 'general_chat')
@@ -52,7 +52,7 @@ describe('usage lib', () => {
     })
 
     it('counts and checks in one statement, with the daily ceiling for all users (T-0569)', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: false }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: false }])
 
       await checkAndIncrementUsage(mockSql, 'user-free', 'general_chat')
 
@@ -64,16 +64,16 @@ describe('usage lib', () => {
     })
 
     it("leaves Pro members' calls out of the shared daily ceiling (T-0571)", async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: false }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: false }])
 
       await checkAndIncrementUsage(mockSql, 'user-free', 'general_chat')
 
       const counting = getMockQueryLog().find(q => q.query.includes('INSERT INTO ai_usage'))!
-      expect(counting.query).toMatch(/NOT EXISTS \(SELECT 1 FROM user_profiles p WHERE p\.user_id = u\.user_id AND p\.is_pro\)/)
+      expect(counting.query).toMatch(/NOT EXISTS \(SELECT 1 FROM user_profiles p WHERE p\.user_id = u\.user_id AND \(p\.is_pro OR p\.trip_pass_until > NOW\(\)\)\)/)
     })
 
     it('should deny free user who reached limit', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: false }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: false }])
       // The counting INSERT returns no row when the limit (or daily ceiling) is reached
       setMockQueryResult('RETURNING usage_count', [])
 
@@ -86,7 +86,7 @@ describe('usage lib', () => {
     })
 
     it('should handle user not in profiles table', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [])
+      setMockQueryResult('SELECT is_pro', [])
       setMockQueryResult('SELECT usage_count FROM ai_usage', [])
 
       const result = await checkAndIncrementUsage(mockSql, 'new-user', 'packing')
@@ -98,7 +98,7 @@ describe('usage lib', () => {
 
   describe('getUsageStatus', () => {
     it('should return unlimited for Pro users', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: true }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: true }])
 
       const result = await getUsageStatus(mockSql, 'user-pro')
 
@@ -111,7 +111,7 @@ describe('usage lib', () => {
     })
 
     it('should return usage data for free users', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: false }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: false }])
       setMockQueryResult('SELECT feature_type, usage_count', [
         { feature_type: 'general_chat', usage_count: 1 },
       ])
@@ -128,7 +128,7 @@ describe('usage lib', () => {
 
   describe('checkUsage', () => {
     it('should return usage without incrementing for Pro users', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: true }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: true }])
 
       const result = await checkUsage(mockSql, 'user-pro', 'general_chat')
 
@@ -137,7 +137,7 @@ describe('usage lib', () => {
     })
 
     it('should return current usage for free users', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: false }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: false }])
       setMockQueryResult('SELECT usage_count FROM ai_usage', [{ usage_count: 1 }])
 
       const result = await checkUsage(mockSql, 'user-free', 'general_chat')
@@ -149,7 +149,7 @@ describe('usage lib', () => {
     })
 
     it('should return 0 used when no usage record exists', async () => {
-      setMockQueryResult('SELECT is_pro FROM user_profiles', [{ is_pro: false }])
+      setMockQueryResult('SELECT is_pro', [{ is_pro: false }])
       setMockQueryResult('SELECT usage_count FROM ai_usage', [])
 
       const result = await checkUsage(mockSql, 'new-user', 'packing')

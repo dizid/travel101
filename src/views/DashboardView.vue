@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@stores/userStore'
 import { useSubscription } from '@/composables/useSubscription'
@@ -19,39 +19,68 @@ import AffiliateCard from '@/components/common/AffiliateCard.vue'
 import WeatherWidget from '@components/features/WeatherWidget.vue'
 import CurrencyCalculator from '@components/features/CurrencyCalculator.vue'
 import UsageMeter from '@components/ui/UsageMeter.vue'
+import TripPassOffer from '@components/features/TripPassOffer.vue'
 
 const userStore = useUserStore()
 const route = useRoute()
 const router = useRouter()
-const { loading: subLoading, subscriptionStatus, nextBillingDate, startCheckout, openPortal, fetchStatus } = useSubscription()
+const { loading: subLoading, subscriptionStatus, nextBillingDate, tripPassEndDate, startCheckout, startTripPassCheckout, openPortal, fetchStatus } = useSubscription()
 const { chatUsage, introUsage, attractionChatUsage, packingUsage, fetchUsage, isPro: isProUsage } = useAIUsage()
 
 // A name with one very long word (e.g. the email name shown when no name is set) may break
 // anywhere in the greeting; otherwise it alone would make the page wider than a phone
 const greetingHasLongWord = computed(() => userStore.displayName.split(/[\s-]+/).some((word) => word.length > 18))
 
-onMounted(async () => {
-  if (userStore.isAuthenticated) {
-    await fetchStatus()
-    fetchUsage()
-  }
+// A Trip Pass without a subscription: there is no next bill and nothing to manage
+const hasOnlyTripPass = computed(() => !!tripPassEndDate.value && !subscriptionStatus.value?.subscription)
 
+// Back from paying for a Trip Pass. Stripe tells our server about the payment separately,
+// which can take a few seconds, so ask a few times before showing the fallback text.
+const tripPassPaid = ref(false)
+async function waitForTripPass() {
+  tripPassPaid.value = true
+  for (let attempt = 0; attempt < 5 && !tripPassEndDate.value; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 2000))
+    await fetchStatus()
+  }
+}
+
+// Loads the plan and finishes what the ?upgrade= link started. Needs a signed-in visitor.
+async function loadPlan(upgradeParam: unknown) {
+  await fetchStatus()
+  fetchUsage()
+
+  if (upgradeParam === 'success') {
+    userStore.setPro(true) // just paid: Stripe's message to our server may still be on its way
+  } else if (upgradeParam === 'trip-pass-success') {
+    await waitForTripPass()
+  } else if (!userStore.isPro) {
+    // (fetchStatus above has set isPro: a Pro user must not buy Pro twice)
+    // Resume the purchase that was interrupted by the sign-in redirect (see
+    // useSubscription) so the user doesn't have to click it again after logging in.
+    if (upgradeParam === 'trip-pass') await startTripPassCheckout()
+    else if (upgradeParam === 'true') await startCheckout()
+  }
+}
+
+onMounted(() => {
   // Capture and clear the upgrade query param up front so a page refresh
   // doesn't re-trigger success handling or a duplicate checkout attempt.
   const upgradeParam = route.query.upgrade
-  if (upgradeParam) {
-    router.replace({ query: {} })
-  }
+  if (upgradeParam) router.replace({ query: {} })
+  if (upgradeParam === 'success') userStore.setPro(true)
 
-  if (upgradeParam === 'success') {
-    userStore.setPro(true)
-  } else if (upgradeParam === 'true' && userStore.isAuthenticated && !userStore.isPro) {
-    // (fetchStatus above has set isPro: a Pro user must not get a second subscription)
-    // Resume the "Start Free Trial" click that was interrupted by the sign-in
-    // redirect (see useSubscription.startCheckout) so the user doesn't have
-    // to click it again after logging in.
-    await startCheckout()
+  if (userStore.isAuthenticated) {
+    loadPlan(upgradeParam)
+    return
   }
+  // A fresh page load (a refresh, or coming back from Stripe): App.vue confirms the
+  // sign-in a moment later, so wait for that once.
+  const stop = watch(() => userStore.isAuthenticated, signedIn => {
+    if (!signedIn) return
+    stop()
+    loadPlan(upgradeParam)
+  })
 })
 
 const quickLinks = [
@@ -224,6 +253,15 @@ const { profileCompleteness } = useProfileCompleteness()
 
         <!-- Sidebar (shown first on mobile, right on desktop) -->
         <div class="order-first lg:order-last space-y-6">
+          <!-- Back from paying for a Trip Pass -->
+          <div v-if="tripPassPaid" role="status" class="card-thai border-green-200 bg-green-50 text-green-900">
+            <p class="font-semibold">Thank you, your payment was received.</p>
+            <p class="mt-1 text-sm">
+              <template v-if="tripPassEndDate">Your Trip Pass is active until {{ tripPassEndDate }}.</template>
+              <template v-else>Your Trip Pass is being switched on. If you don't see Pro here within a few minutes, refresh this page or reach us through the <RouterLink to="/contact" class="underline">Contact page</RouterLink>.</template>
+            </p>
+          </div>
+
           <!-- Pro upgrade card -->
           <div
             v-if="!userStore.isPro"
@@ -252,18 +290,8 @@ const { profileCompleteness } = useProfileCompleteness()
               </li>
             </ul>
 
-            <div class="text-center">
-              <p class="text-xs text-primary-200 mb-1">7-day free trial</p>
-              <p class="text-2xl font-bold mb-2">$10<span class="text-sm font-normal">/month after trial</span></p>
-              <button
-                @click="startCheckout"
-                :disabled="subLoading"
-                class="w-full py-3 bg-white text-primary-600 font-semibold rounded-xl hover:bg-primary-50 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                <LoadingOutlined v-if="subLoading" class="animate-spin" />
-                {{ subLoading ? 'Loading...' : 'Start Free Trial' }}
-              </button>
-              <p class="text-xs text-primary-200 mt-2">No charge for 7 days · Cancel anytime</p>
+            <div class="rounded-xl bg-white p-4">
+              <TripPassOffer group-name="dashboard-offer" />
             </div>
           </div>
 
@@ -296,15 +324,20 @@ const { profileCompleteness } = useProfileCompleteness()
               <div class="flex items-center justify-between">
                 <span class="text-gray-500">Status</span>
                 <span class="font-medium text-green-600">
-                  {{ subscriptionStatus?.subscription?.status || 'Active' }}
+                  {{ hasOnlyTripPass ? 'Trip Pass' : subscriptionStatus?.subscription?.status || 'Active' }}
                 </span>
               </div>
-              <div class="flex items-center justify-between">
+              <div v-if="hasOnlyTripPass" class="flex items-center justify-between">
+                <span class="text-gray-500">Active until</span>
+                <span class="font-medium">{{ tripPassEndDate }}</span>
+              </div>
+              <div v-else class="flex items-center justify-between">
                 <span class="text-gray-500">Next billing</span>
                 <span class="font-medium">{{ nextBillingDate || 'N/A' }}</span>
               </div>
             </div>
             <button
+              v-if="!hasOnlyTripPass"
               @click="openPortal"
               :disabled="subLoading"
               class="w-full mt-4 btn-thai-outline text-sm flex items-center justify-center gap-2"

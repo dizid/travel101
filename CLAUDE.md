@@ -222,7 +222,9 @@ db/
 
 **Core tables**: `user_profiles` → `attractions` → `attraction_tips` / `attraction_secrets` / `attraction_recommendations`
 
-- **user_profiles**: user_id, prefs (JSONB), is_pro, stripe_customer_id
+- **user_profiles**: user_id, prefs (JSONB), is_pro (monthly subscription only), trip_pass_until, stripe_customer_id
+- **trip_passes**: one row per paid Trip Pass checkout; makes the webhook grant each payment once
+- **Who has Pro** (T-1540): `is_pro OR trip_pass_until > now`. In functions always use `hasProAccess` / `rowHasPro` from `netlify/functions/lib/pro-access.mts`, never `is_pro` alone. A Trip Pass ends by itself; it never touches `is_pro`
 - **attractions**: slug, name, category, location, province, categories (JSONB), is_hidden_gem, is_pro_only, cost_tier
 - **attraction_tips**: timing, transport, money-saving, crowd avoidance, photography, prep
 - **attraction_secrets**: hidden spots, local food, experiences, insider tips (Pro-only)
@@ -318,6 +320,7 @@ VITE_STRIPE_PUBLISHABLE_KEY # Stripe publishable key (frontend)
 STRIPE_SECRET_KEY         # Stripe API key
 STRIPE_WEBHOOK_SECRET     # Stripe webhook signing secret
 STRIPE_PRO_PRICE_ID       # Stripe Pro subscription price
+STRIPE_TRIP_PASS_PRICE_ID # Stripe one-time price of the Thailand Trip Pass ($12.90 = 1290 USD cents). Missing = the pass answers "not on sale right now", monthly Pro keeps working
 
 # AI
 ANTHROPIC_API_KEY         # Claude API key
