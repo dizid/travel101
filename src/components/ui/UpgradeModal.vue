@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import BodyTeleport from '@/components/common/BodyTeleport.vue'
 import { useSubscription } from '@/composables/useSubscription'
+import TripPassOffer from '@/components/features/TripPassOffer.vue'
+import { TRIP_PASS_PREVIEW } from '@/data/tripPass'
 import {
   CrownFilled,
   CloseOutlined,
@@ -96,6 +98,10 @@ async function handleUpgrade() {
               </li>
             </ul>
 
+            <!-- Preview build only: one-off Trip Pass first, monthly Pro second (T-1230) -->
+            <TripPassOffer v-if="TRIP_PASS_PREVIEW" group-name="upgrade-modal-offer" />
+
+            <template v-else>
             <!-- Pricing -->
             <div class="text-center mb-6">
               <p class="text-xs text-gray-500 mb-1">7-day free trial, then</p>
@@ -118,6 +124,7 @@ async function handleUpgrade() {
             <p class="text-center text-xs text-gray-400 mt-3">
               Cancel anytime. No charge for 7 days.
             </p>
+            </template>
           </div>
         </div>
       </div>

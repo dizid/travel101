@@ -14,6 +14,8 @@ import {
 import ProBadge from '@components/ui/ProBadge.vue'
 import ProGate from '@components/ui/ProGate.vue'
 import { useRouteSeo } from '@/composables/useSeo'
+import { TRIP_PASS_PREVIEW } from '@/data/tripPass'
+import { savePackingForPack } from '@/utils/offlinePack'
 
 // Own title, description and canonical for this prerendered page
 useRouteSeo('packing')
@@ -96,6 +98,7 @@ async function generatePackingList() {
 
   if (result?.packingList) {
     packingList.value = result.packingList
+    if (TRIP_PASS_PREVIEW) savePackingForPack(result.packingList.categories)
     checkedItems.value = new Set()
   }
 }

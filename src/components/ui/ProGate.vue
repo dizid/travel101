@@ -2,6 +2,8 @@
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@stores/userStore'
 import { useSubscription } from '@composables/useSubscription'
+import TripPassOffer from '@/components/features/TripPassOffer.vue'
+import { TRIP_PASS_PREVIEW } from '@/data/tripPass'
 
 defineProps<{
   featureName: string
@@ -60,6 +62,10 @@ const proFeatures = [
           </li>
         </ul>
 
+        <!-- Preview build only: one-off Trip Pass first, monthly Pro second (T-1230) -->
+        <TripPassOffer v-if="TRIP_PASS_PREVIEW" group-name="pro-gate-offer" class="mb-6" />
+
+        <template v-else>
         <!-- CTA button -->
         <button
           @click="startCheckout"
@@ -72,6 +78,7 @@ const proFeatures = [
         <p class="text-gray-400 text-xs mt-3 mb-6">
           $10/month after trial &bull; Cancel anytime
         </p>
+        </template>
 
         <!-- Go back link -->
         <button

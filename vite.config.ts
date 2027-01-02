@@ -74,6 +74,8 @@ export default defineConfig(({ isSsrBuild }) => ({
         '/onward-ticket', '/itinerary', '/packing', '/safety', '/90-day',
         '/medical', '/cost-calculator', '/setup-guide',
         '/ai-trip-planner-app-thailand',
+        // Same switch as src/data/tripPass.ts: this page only exists in a preview build
+        ...(process.env.VITE_TRIP_PASS_PREVIEW === 'true' ? ['/preview/trip-pass'] : []),
       ]
 
       // Dynamic routes from pre-fetched data

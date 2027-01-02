@@ -2,6 +2,7 @@ import { ref, computed } from 'vue'
 import { useApi } from './useApi'
 import { useUserStore } from '@/stores/userStore'
 import { signIn } from './useAuth'
+import { TRIP_PASS_PREVIEW } from '@/data/tripPass'
 
 interface SubscriptionStatus {
   isPro: boolean
@@ -27,6 +28,8 @@ export function useSubscription() {
   }
 
   async function startCheckout() {
+    if (TRIP_PASS_PREVIEW) return null // preview build: nothing can be bought (T-1230)
+
     // Require authentication for subscription checkout
     if (!userStore.isAuthenticated) {
       signIn('/dashboard?upgrade=true')
@@ -43,6 +46,8 @@ export function useSubscription() {
   }
 
   async function openPortal() {
+    if (TRIP_PASS_PREVIEW) return null // preview build: no live billing page (T-1230)
+
     // Require authentication for billing portal
     if (!userStore.isAuthenticated) {
       signIn('/dashboard')
