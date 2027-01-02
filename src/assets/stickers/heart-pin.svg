@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <title>Map pin with a heart</title>
+  <ellipse cx="100" cy="176" rx="44" ry="9" fill="#fde68a"/>
+  <path d="M100 174 Q42 116 42 80 Q42 24 100 24 Q158 24 158 80 Q158 116 100 174 Z" fill="#f59e0b" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+  <path d="M100 112 Q66 88 68 70 Q72 52 88 56 Q97 59 100 68 Q103 59 112 56 Q128 52 132 70 Q134 88 100 112 Z" fill="#fef3c7" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <title>Passport</title>
+  <rect x="48" y="26" width="108" height="148" rx="14" fill="#f59e0b" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+  <path d="M66 28 V172" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+  <circle cx="111" cy="84" r="27" fill="#fef3c7" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+  <path d="M84 84 H138 M111 57 Q94 84 111 111 M111 57 Q128 84 111 111" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+  <path d="M90 134 H132 M98 150 H124" stroke="#1c1917" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+</svg>

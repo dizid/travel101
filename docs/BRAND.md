@@ -137,7 +137,7 @@ The `.btn-thai` class uses white text on a gradient from `brand-500` to `brand-6
 
 ## 6. Iconography
 
-### Sticker Set (12 SVGs — replace emoji on primary surfaces)
+### Sticker Set (18 SVGs — replace emoji on primary surfaces)
 
 Location: `src/assets/stickers/`
 
@@ -155,6 +155,12 @@ Location: `src/assets/stickers/`
 | `lotus.svg` | Instead of 🌸 in Thai culture sections |
 | `elephant.svg` | Instead of 🐘 |
 | `monk-bowl.svg` | Instead of 🍵 in Buddhist context |
+| `passport.svg` | Instead of 🛂 in visa sections |
+| `backpack.svg` | Instead of 🎒 |
+| `coin-purse.svg` | Instead of 💰 in cost and payment sections |
+| `first-aid.svg` | Instead of 🏥 in medical sections |
+| `heart-pin.svg` | Instead of ⭐ for matching places |
+| `bungalow.svg` | Instead of 🏨 in hotel sections |
 
 **Usage policy**: Import stickers as `<img>` or inline SVG in `src/components/ui/Sticker.vue`. Size at 24–48px for inline use, 80–160px for feature contexts. Do not use in notification toasts, badges, or loading states — emoji fallback is fine there.
 
