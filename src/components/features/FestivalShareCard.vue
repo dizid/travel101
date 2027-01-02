@@ -138,7 +138,7 @@ onBeforeUnmount(clearImage)
 
             <img v-if="imageUrl" :src="imageUrl" :alt="altText" width="1080" height="1350" class="w-full h-auto rounded-xl" />
             <p v-else-if="failed" role="alert" class="py-12 text-center text-gray-600">
-              Sorry, the picture could not be made in this browser.
+              Sorry, your card could not be made in this browser.
             </p>
             <p v-else role="status" class="py-12 text-center text-gray-500">Drawing your card…</p>
 
